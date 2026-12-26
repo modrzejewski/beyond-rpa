@@ -13,12 +13,61 @@ module BeckeGrid
       
 contains
       
-      subroutine becke_MolecularGrid(Xk, Yk, Zk, Wk, NPoints, GridType, System, AOBasis, &
-            Phi2Thresh, LebedevLmin, NRadial)
+      subroutine becke_MolecularGrid(Xk, Yk, Zk, Wk, NPoints, GridType, System, &
+            AOBasis, Phi2Thresh, LebedevLmin, NRadial)
+            !
+            ! Construct a pruned multicenter molecular quadrature grid
+            !
             real(F64), dimension(:), allocatable, intent(out)        :: Xk
             real(F64), dimension(:), allocatable, intent(out)        :: Yk
             real(F64), dimension(:), allocatable, intent(out)        :: Zk
             real(F64), dimension(:), allocatable, intent(out)        :: Wk
+            integer, intent(out)                                     :: NPoints
+            integer, intent(in)                                      :: GridType
+            type(TSystem), intent(in)                                :: System
+            type(TAOBasis), intent(in)                               :: AOBasis
+            real(F64), optional, intent(in)                          :: Phi2Thresh
+            integer, dimension(KNOWN_ELEMENTS), optional, intent(in) :: LebedevLmin
+            integer, optional, intent(in)                            :: NRadial
+
+            integer, dimension(:, :), allocatable :: AtomGridLoc
+
+            call becke_MolecularGrid_(Xk, Yk, Zk, Wk, AtomGridLoc, NPoints, &
+                  GridType, System, AOBasis, Phi2Thresh, LebedevLmin, NRadial)
+      end subroutine becke_MolecularGrid
+
+
+      subroutine becke_MolecularGrid_x(Xk, Yk, Zk, Wk, AtomGridLoc, NPoints, &
+            GridType, System, AOBasis, Phi2Thresh, LebedevLmin, NRadial)
+            !
+            ! Construct a pruned multicenter molecular quadrature grid and
+            ! return the index bounds of each atomic block in AtomGridLoc
+            !
+            real(F64), dimension(:), allocatable, intent(out)        :: Xk
+            real(F64), dimension(:), allocatable, intent(out)        :: Yk
+            real(F64), dimension(:), allocatable, intent(out)        :: Zk
+            real(F64), dimension(:), allocatable, intent(out)        :: Wk
+            integer, dimension(:, :), allocatable, intent(out)       :: AtomGridLoc
+            integer, intent(out)                                     :: NPoints
+            integer, intent(in)                                      :: GridType
+            type(TSystem), intent(in)                                :: System
+            type(TAOBasis), intent(in)                               :: AOBasis
+            real(F64), optional, intent(in)                          :: Phi2Thresh
+            integer, dimension(KNOWN_ELEMENTS), optional, intent(in) :: LebedevLmin
+            integer, optional, intent(in)                            :: NRadial
+
+            call becke_MolecularGrid_(Xk, Yk, Zk, Wk, AtomGridLoc, NPoints, &
+                  GridType, System, AOBasis, Phi2Thresh, LebedevLmin, NRadial)
+      end subroutine becke_MolecularGrid_x
+
+
+      subroutine becke_MolecularGrid_(Xk, Yk, Zk, Wk, AtomGridLoc, NPoints, &
+            GridType, System, AOBasis, Phi2Thresh, LebedevLmin, NRadial)
+            real(F64), dimension(:), allocatable, intent(out)        :: Xk
+            real(F64), dimension(:), allocatable, intent(out)        :: Yk
+            real(F64), dimension(:), allocatable, intent(out)        :: Zk
+            real(F64), dimension(:), allocatable, intent(out)        :: Wk
+            integer, dimension(:, :), allocatable, intent(out)       :: AtomGridLoc
             integer, intent(out)                                     :: NPoints
             integer, intent(in)                                      :: GridType
             type(TSystem), intent(in)                                :: System
@@ -37,7 +86,7 @@ contains
             integer :: NAtoms
             integer :: NPointsInit, NPointsK, NPointsK_Init, NCentroidsK, NPointsBecke
             type(TBeckeGrid), dimension(:), allocatable :: IsolatedAtomGrids
-            real(F64), dimension(:), allocatable :: AtomGridMap
+            integer, dimension(:), allocatable :: AtomGridMap
             integer, dimension(:), allocatable :: Nk
             real(F64) :: WkBecke, WmBecke, WkBeckeNorm
             integer :: g0, g1, h0, h1
@@ -117,11 +166,13 @@ contains
             allocate(Yk(NPointsInit))
             allocate(Zk(NPointsInit))
             allocate(Wk(NPointsInit))
+            allocate(AtomGridLoc(2, NAtoms))
             allocate(Nk(NAtoms))
             Xk = ZERO
             Yk = ZERO
             Zk = ZERO
             Wk = ZERO
+            AtomGridLoc = 0
             Nk = 0
             associate ( &
                   AtomCoords => System%AtomCoords, &
@@ -190,6 +241,8 @@ contains
                               NPointsK = Nk(k)
                               g0 = NPoints + 1
                               g1 = NPoints + NPointsK
+                              AtomGridLoc(1, k) = g0
+                              AtomGridLoc(2, k) = g1
                               if (g0 /= AtomGridMap(k)) then
                                     h0 = AtomGridMap(k) 
                                     h1 = AtomGridMap(k) + NPointsK - 1
@@ -217,13 +270,15 @@ contains
                         ! hypercontraction because the THC subroutine assumes that at least
                         ! one single atomic orbital is nonnegligible at each grid point.
                         !
-                        call becke_RemoveDistantPoints(Xk, Yk, Zk, Wk, NPoints, AOBasis, PhiSquaredThresh)
+                        call becke_RemoveDistantPoints(Xk, Yk, Zk, Wk, AtomGridLoc, &
+                              NPoints, AOBasis, NAtoms, PhiSquaredThresh)
                         NDiscarded2 = NPointsInit - NDiscarded1 - NPoints
                   end if
                   call co_broadcast(Xk, source_image=1)
                   call co_broadcast(Yk, source_image=1)
                   call co_broadcast(Zk, source_image=1)
                   call co_broadcast(Wk, source_image=1)
+                  call co_broadcast(AtomGridLoc, source_image=1)
                   call co_broadcast(NPoints, source_image=1)
             end associate
             if (ThisImage == 1) then
@@ -245,23 +300,26 @@ contains
                   call msg("Average " // str(NPoints/NAtoms) // " points per atom")
             end if
             sync all
-      end subroutine becke_MolecularGrid
+      end subroutine becke_MolecularGrid_
 
 
-      subroutine becke_RemoveDistantPoints(X, Y, Z, W, NPoints, AOBasis, PhiSquaredThresh)
-            real(F64), dimension(:), intent(inout) :: X
-            real(F64), dimension(:), intent(inout) :: Y
-            real(F64), dimension(:), intent(inout) :: Z
-            real(F64), dimension(:), intent(inout) :: W
-            integer, intent(inout)                 :: NPoints
-            type(TAOBasis), intent(in)             :: AOBasis
-            real(F64), intent(in)                  :: PhiSquaredThresh
+      subroutine becke_RemoveDistantPoints(X, Y, Z, W, AtomGridLoc, NPoints, &
+            AOBasis, NAtoms, PhiSquaredThresh)
+            real(F64), dimension(:), intent(inout)       :: X
+            real(F64), dimension(:), intent(inout)       :: Y
+            real(F64), dimension(:), intent(inout)       :: Z
+            real(F64), dimension(:), intent(inout)       :: W
+            integer, dimension(2, NAtoms), intent(inout) :: AtomGridLoc
+            integer, intent(inout)                       :: NPoints
+            type(TAOBasis), intent(in)                   :: AOBasis
+            integer, intent(in)                          :: NAtoms
+            real(F64), intent(in)                        :: PhiSquaredThresh
 
             integer :: ShA, ShellParamsA, AtomA, La, NaCart, NaSpher
             integer :: MaxNAngFuncsCart, MaxNAngFuncsSpher
             real(F64), dimension(:, :), allocatable :: PhiCart, PhiSpher
             real(F64), dimension(:), allocatable :: MaxPhi2
-            integer :: N, g
+            integer :: N, g, k, h0, h1
 
             associate (NShells => AOBasis%NShells, &
                   ShellCenters => AOBasis%ShellCenters, &
@@ -335,14 +393,20 @@ contains
                   end do
             end associate
             N = 0
-            do g = 1, NPoints
-                  if (MaxPhi2(g) > PhiSquaredThresh) then
-                        N = N + 1
-                        X(N) = X(g)
-                        Y(N) = Y(g)
-                        Z(N) = Z(g)
-                        W(N) = W(g)
-                  end if
+            do k = 1, NAtoms
+                  h0 = AtomGridLoc(1, k)
+                  h1 = AtomGridLoc(2, k)
+                  AtomGridLoc(1, k) = N + 1
+                  do g = h0, h1
+                        if (MaxPhi2(g) > PhiSquaredThresh) then
+                              N = N + 1
+                              X(N) = X(g)
+                              Y(N) = Y(g)
+                              Z(N) = Z(g)
+                              W(N) = W(g)
+                        end if
+                  end do
+                  AtomGridLoc(2, k) = N
             end do
             if (NPoints > N) then
                   X(N+1:NPoints) = ZERO

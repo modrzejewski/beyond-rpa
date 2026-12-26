@@ -167,6 +167,18 @@ if pytest.found()
     timeout: 1200,
     workdir: meson.project_source_root()
   )
+
+  test('local_thc_pruning',
+    pytest,
+    args: [
+      '-v', '-s',
+      '--junitxml=local_thc_pruning_report.xml',
+      meson.project_source_root() / 'tests' / 'integrals' / 'test_local_thc_pruning.py'
+    ],
+    depends: post_build_target,
+    timeout: 300,
+    workdir: meson.project_source_root()
+  )
 else
   message('pytest not found. Install pytest in your environment or run scripts in tests/ manually.')
 endif

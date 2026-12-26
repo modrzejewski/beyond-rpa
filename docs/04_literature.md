@@ -14,3 +14,4 @@
 | **[Nagy2024]** State-of-the-art local correlation methods enable affordable gold standard quantum chemistry for up to hundreds of atoms | Nagy, P. R., Chem. Sci. **15**, 14556 (2024); [10.1039/D4SC04755A](https://doi.org/10.1039/D4SC04755A) |
 | **[Parrish2012]** Tensor hypercontraction. II. Least-squares renormalization | Parrish, R. M., Hohenstein, E. G., Martínez, T. J., Sherrill, C. D., J. Chem. Phys. **137**, 224106 (2012); [10.1063/1.4768233](https://doi.org/10.1063/1.4768233) |
 | **[Matthews2020]** Improved Grid Optimization and Fitting in Least Squares Tensor Hypercontraction | Matthews, D. A., J. Chem. Theory Comput. **16**, 1382 (2020); [10.1021/acs.jctc.9b01205](https://doi.org/10.1021/acs.jctc.9b01205) |
+| **[Wang2026]** Two-Stage Local/Global Cholesky Grid Pruning for Tensor Hypercontraction | Wang, R., Hillers-Bendtsen, A. E., Martínez, T. J., arXiv:2612.32333 (2026); [10.48550/arXiv.2612.32333](https://doi.org/10.48550/arXiv.2612.32333) |

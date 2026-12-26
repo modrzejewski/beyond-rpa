@@ -120,6 +120,34 @@ contains
                   U(:, l) = A(1:Rank, k)
             end do
       end subroutine real_PivotedCholesky
+
+
+      subroutine real_PivotedCholeskyPivots(P, Rank, A, ldA, N, Eps)
+            !
+            ! Locate pivot indices and numerical rank of a symmetric positive
+            ! semidefinite matrix A(1:N, 1:N) via pivoted Cholesky decomposition.
+            ! Terminate when the largest remaining diagonal element <= Eps.
+            ! Only the lower triangle of A is referenced and overwritten.
+            !
+            integer, dimension(:), intent(out)          :: P
+            integer, intent(out)                        :: Rank
+            real(F64), dimension(ldA, *), intent(inout) :: A
+            integer, intent(in)                         :: ldA
+            integer, intent(in)                         :: N
+            real(F64), intent(in)                       :: Eps
+
+            integer :: info
+            real(F64), dimension(:), allocatable :: Work
+            external :: dpstrf
+
+            allocate(Work(2*N))
+            call dpstrf("L", N, A, ldA, P, Rank, Eps, Work, info)
+            if (info < 0) then
+                  call msg("Pivoted Cholesky decomposition returned with info=" &
+                        // str(info), MSG_ERROR)
+                  error stop
+            end if
+      end subroutine real_PivotedCholeskyPivots
       
 
       subroutine real_Lyapunov(X, B, A)
@@ -1358,6 +1386,23 @@ contains
             end if
             call dgemm("N", "C", u, v, l, alpha, a, k, b, m, beta, c, u)
       end subroutine real_abT
+
+
+      subroutine real_aaT_lower_x(C, ldC, A, ldA, M, K)
+            !
+            ! Compute the lower triangle of C(1:M, 1:M) <- A(1:M, 1:K) * A(1:M, 1:K)**T
+            !
+            real(F64), dimension(ldC, *), intent(inout) :: C
+            integer, intent(in)                         :: ldC
+            real(F64), dimension(ldA, *), intent(in)    :: A
+            integer, intent(in)                         :: ldA
+            integer, intent(in)                         :: M
+            integer, intent(in)                         :: K
+
+            external :: dsyrk
+
+            call dsyrk("L", "N", M, K, ONE, A, ldA, ZERO, C, ldC)
+      end subroutine real_aaT_lower_x
 
 
       subroutine real_abT_x(c, ldc, a, lda, b, ldb, m, n, k, alpha, beta)

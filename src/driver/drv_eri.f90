@@ -86,14 +86,7 @@ contains
                               THCGrid%Xgp, &
                               THCGrid%NGrid, &
                               THCGrid%NGridReduced, &
-                              THCParams%BeckeGridKind, &
-                              THCParams%PhiSquaredThresh, &
-                              THCParams%QRThresh, &
-                              THCParams%QRThreshReduced, &
-                              THCParams%BlockDim, &
-                              AOBasis, System, &
-                              THCParams%LebedevLmin, &
-                              THCParams%NRadial)
+                              AOBasis, System, THCParams)
                         call thc_Z( &
                               THCGrid%Zgk, &
                               THCGrid%ZgkReduced, &

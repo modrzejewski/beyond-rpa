@@ -18,7 +18,7 @@ Tensor hypercontraction (THC) approximates the Coulomb integrals as
 
 $$(pq|rs) \approx \sum_{gh} X_{gp} X_{gq} Z_{gh} X_{hr} X_{hs}$$
 
-where $X_{gp}$ is the value of basis function $p$ at the THC point $g$, and $Z$ is fitted by least squares to the Cholesky-decomposed integrals [[Parrish2012](04_literature.md)]. The THC points are a subset of a parent molecular grid. A pivoted on-the-fly Cholesky decomposition selects them until the residual drops below a threshold [[Matthews2020](04_literature.md)]. A tighter threshold gives more points, higher accuracy and higher cost.
+where $X_{gp}$ is the value of basis function $p$ at the THC point $g$, and $Z$ is fitted by least squares to the Cholesky-decomposed integrals [[Parrish2012](04_literature.md)]. The THC points are a subset of a parent molecular grid, selected by a two-stage pivoted Cholesky decomposition: an atom-local pre-pruning stage removes redundant points within each atomic block, followed by a global on-the-fly Cholesky selection across the molecule until the residual drops below a threshold [[Matthews2020](04_literature.md), [Wang2026](04_literature.md)]. A tighter threshold gives more points, higher accuracy and higher cost.
 
 THC is used in
 * the SCF;
@@ -34,6 +34,8 @@ The `thc` block sets the THC parameters. Every keyword is optional. In an SCF-on
 |---|---|
 | `QRThresh scf {value}` | Pivot threshold of the points used in the SCF. |
 | `QRThresh post-scf {value}` | Pivot threshold of the reduced set of points used after the SCF. |
+| `QRThresh local {value}` | Pivot threshold of the atom-local pre-pruning stage. If absent, the active global `QRThresh` is used. |
+| `LocalPruning {true\|false}` | Enable (`true`, default) or disable (`false`) atom-local Cholesky pre-pruning prior to the global point selection. |
 | `BeckeGridKind {grid}` | Parent molecular grid: `sg1`, `medium`, `fine` or `xfine`, in order of increasing size. |
 | `NRadial {n}` | Number of radial shells of the parent grid. If absent, the number of the selected grid is used. |
 | `LebedevLmin {order}` | Minimum Lebedev order of every radial shell of the parent grid, given as the degree of the spherical harmonics integrated exactly. If absent, the orders of the selected grid are used. |

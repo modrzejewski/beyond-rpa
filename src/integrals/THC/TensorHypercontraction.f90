@@ -254,14 +254,7 @@ contains
                   THCGrid%Xgp, &
                   THCGrid%NGrid, &
                   THCGrid%NGridReduced, &
-                  THCParams%BeckeGridKind, &      ! parent molecular grid
-                  THCParams%PhiSquaredThresh, &   ! threshold for small values of atomic orbitals
-                  THCParams%QRThresh, &           ! Threshold for rank-revealing QR/Cholesky
-                  THCParams%QRThreshReduced, &    ! threshold for the reduced-size grid
-                  THCParams%BlockDim, &           ! block dimension for the on the fly THC/Cholesky
-                  AOBasis, System, &
-                  THCParams%LebedevLmin, &        ! minimum Lebedev order of the parent grid
-                  THCParams%NRadial)              ! number of radial shells of the parent grid
+                  AOBasis, System, THCParams)
             call thc_Z( &
                   THCGrid%Zgk, &
                   THCGrid%ZgkReduced, &
@@ -296,22 +289,22 @@ contains
       end subroutine thc_ReduceGrid
       
 
-      subroutine thc_Grid(Xgp, NGrid, NGridReduced, BeckeGridKind, PhiSquaredThresh, &
-            QRThresh, QRThreshReduced, BlockDim, AOBasis, System, LebedevLmin, NRadial)
+      subroutine thc_Grid(Xgp, NGrid, NGridReduced, AOBasis, System, THCParams)
             !
-            ! Cholesky/rank-revealing QR pruned molecular grid for the THC decomposition
+            ! Construct a Cholesky-pruned molecular grid for the THC decomposition
             !
-            ! (1) Generate initial Becke grid
-            ! (2) Reduce the number of grid points by computing the pivots of
+            ! (1) Generate initial Becke grid with atomic block bounds
+            ! (2) Pre-prune each atomic grid block independently via pivoted Cholesky
+            ! (3) Reduce the molecular candidate set by computing the pivots of
             !
             !     S(g,h) = Sum(pq) X(g,pq)X(h,pq)
             !
             ! The pivots of S correspond to the linearly independent columns
             ! of X(g,pq) in rank-revealing QR decomposition of X (Ref. 1).
-            ! The matrix S for the parent grid is too big to be kept in memory
+            ! The matrix S for the molecular grid is too big to be kept in memory
             ! so it's recomputed on the fly (M. Lesiuk, private communication).
             ! The Cholesky decomposition of S is equivalent to the pivot-only
-            ! first step of the algorithm of Koch et al. (Ref. 2). The grid
+            ! first step of the algorithm of Koch et al. (Ref. 3). The grid
             ! points below the pivot threshold are removed by dynamic
             ! reallocation of arrays between macro iterations of Cholesky.
             !
@@ -322,40 +315,36 @@ contains
             ! 1. Robert M. Parrish, Edward G. Hohenstein, Todd J. Martinez,
             !    and C. David Sherrill, Tensor hypercontraction. II. Least-squares
             !    renormalization, J. Chem. Phys. 137, 224106 (2012);
-            !     doi: 10.1063/1.4768233
+            !    doi: 10.1063/1.4768233
             !
             ! 2. Devin A. Matthews, Improved Grid Optimization and
-            !    Fitting in Least Squares Tensor Hypercontraction
+            !    Fitting in Least Squares Tensor Hypercontraction,
             !    J. Chem. Theory Comput. 16, 1382 (2020);
             !    doi: 10.1021/acs.jctc.9b01205
             !
-            ! 3. S.D. Folkestad, E.F. Kjonstad, and H. Koch.,
+            ! 3. S.D. Folkestad, E.F. Kjonstad, and H. Koch,
             !    An efficient algorithm for Cholesky decomposition of electron
             !    repulsion integrals, J. Chem. Phys. 150, 194112 (2019);
             !    doi: 10.1063/1.5083802
             !
-            real(F64), dimension(:, :), allocatable, intent(out)     :: Xgp
-            integer, intent(out)                                     :: NGrid
-            integer, intent(out)                                     :: NGridReduced
-            integer, intent(in)                                      :: BeckeGridKind
-            real(F64), intent(in)                                    :: PhiSquaredThresh
-            real(F64), intent(in)                                    :: QRThresh
-            real(F64), intent(in)                                    :: QRThreshReduced
-            integer, intent(in)                                      :: BlockDim
-            type(TAOBasis), intent(in)                               :: AOBasis
-            type(TSystem), intent(in)                                :: System
-            integer, dimension(KNOWN_ELEMENTS), optional, intent(in) :: LebedevLmin
-            integer, optional, intent(in)                            :: NRadial
+            ! 4. Ruiyan Wang, Andreas Erbs Hillers-Bendtsen, and Todd J. Martinez,
+            !    Two-Stage Local/Global Cholesky Grid Pruning for Tensor
+            !    Hypercontraction, arXiv:2612.32333 (2026)
+            !
+            real(F64), dimension(:, :), allocatable, intent(out) :: Xgp
+            integer, intent(out)                                 :: NGrid
+            integer, intent(out)                                 :: NGridReduced
+            type(TAOBasis), intent(in)                           :: AOBasis
+            type(TSystem), intent(in)                            :: System
+            type(TTHCParams), intent(in)                         :: THCParams
 
             real(F64), dimension(:), allocatable :: X, Y, Z, W
+            integer, dimension(:, :), allocatable :: AtomGridLoc
             integer, dimension(KNOWN_ELEMENTS) :: LebedevLmin_
-            integer :: NRadial_
             integer :: NAO
-            integer :: ThisImage
             real(F64) :: t_Grid
             type(TClock) :: timer_Grid
 
-            ThisImage = this_image()
             call clock_start(timer_Grid)
             call blankline()
             call toprule()
@@ -370,14 +359,18 @@ contains
             else
                   NAO = AOBasis%NAOCart
             end if
-            LebedevLmin_ = 0
-            if (present(LebedevLmin)) LebedevLmin_ = LebedevLmin
+            LebedevLmin_ = THCParams%LebedevLmin
             call thc_CoreLebedevLmin(LebedevLmin_, AOBasis, System)
-            NRadial_ = 0
-            if (present(NRadial)) NRadial_ = NRadial
-            call becke_MolecularGrid(X, Y, Z, W, NGrid, BeckeGridKind, &
-                  System, AOBasis, PhiSquaredThresh, LebedevLmin_, NRadial_)
+            call becke_MolecularGrid_x(X, Y, Z, W, AtomGridLoc, NGrid, &
+                  THCParams%BeckeGridKind, System, AOBasis, &
+                  THCParams%PhiSquaredThresh, LebedevLmin_, THCParams%NRadial)
             deallocate(W)
+            if (THCParams%LocalPruning) then
+                  call thc_LocalChol_Pivots(X, Y, Z, NGrid, AtomGridLoc, &
+                        AOBasis, THCParams%QRThresh, THCParams%QRThreshLocal, &
+                        THCParams%PhiSquaredThresh)
+            end if
+            deallocate(AtomGridLoc)
             !
             ! Molecular grid pruning by rank-revealing Cholesky decomposition.
             !
@@ -388,8 +381,9 @@ contains
             ! matrix S(g,h)=Sum(pq)X(pq,g)*X(pq,h). S(g,h) is built on the fly,
             ! in blocks, without the need for memory storage.
             !
-            call thc_Chol_Pivots(X, Y, Z, NGrid, NGridReduced, AOBasis, QRThresh, &
-                  QRThreshReduced, BlockDim)
+            call thc_Chol_Pivots(X, Y, Z, NGrid, NGridReduced, AOBasis, &
+                  THCParams%QRThresh, THCParams%QRThreshReduced, &
+                  THCParams%BlockDim)
             allocate(Xgp(NGrid, NAO))
             call gridfunc_Orbitals(Xgp, X, Y, Z, NGrid, NAO, AOBasis)
             call thc_normalize_Xgp(Xgp)
@@ -665,14 +659,44 @@ contains
       end subroutine thc_S
 
 
+      subroutine thc_S_lower(Sgh, Xgp, NGrid)
+            !
+            ! Compute the lower triangle of the overlap metric matrix
+            ! S(g,h) = (Sum(p) X(g,p)*X(h,p))**2 for 1 <= h <= g <= NGrid
+            !
+            real(F64), dimension(:, :), intent(inout) :: Sgh
+            real(F64), dimension(:, :), intent(in)    :: Xgp
+            integer, intent(in)                       :: NGrid
+
+            integer :: ldS, ldX, NAO
+            integer :: g, h
+
+            ldS = size(Sgh, dim=1)
+            ldX = size(Xgp, dim=1)
+            NAO = size(Xgp, dim=2)
+            call real_aaT_lower_x(Sgh, ldS, Xgp, ldX, NGrid, NAO)
+            !$omp parallel do schedule(guided) private(g, h)
+            do h = 1, NGrid
+                  do g = h, NGrid
+                        Sgh(g, h) = Sgh(g, h)**2
+                  end do
+            end do
+            !$omp end parallel do
+      end subroutine thc_S_lower
+
+
       subroutine thc_normalize_Xgp(Xgp)
             !
-            ! Normalize collocation matrices as in Ref. 1. The sum of squares
-            ! can't be zero because all zero grid points were screened out during
-            ! Becke grid generation:
+            ! Normalize rows of the collocation matrix to unit Euclidean norm
+            ! as in Ref. 1:
             !
-            ! Rg: Max|PhiP(Rg)|**2>=PhiSquaredThresh
+            ! X(g,p) <- X(g,p) / Sqrt(Sum(q) X(g,q)**2)
             !
+            ! The sum of squares cannot be zero because grid points where all
+            ! atomic orbitals vanish were screened out during Becke grid
+            ! generation:
+            !
+            ! Max(p) |Phi_p(r_g)|**2 > PhiSquaredThresh
             !
             ! 1. Robert M. Parrish, Edward G. Hohenstein, Todd J. Martinez,
             !    and C. David Sherrill, Tensor hypercontraction. II. Least-squares
@@ -835,6 +859,170 @@ contains
                   end do
             end do
       end subroutine thc_Xgpq_aa
+
+
+      subroutine thc_LocalChol_Pivots(X, Y, Z, NGrid, AtomGridLoc, AOBasis, &
+            QRThresh, QRThreshLocal, PhiSquaredThresh)
+            !
+            ! Prune each atom-centered grid block independently on image 1
+            ! using pivoted Cholesky decomposition of the local metric S.
+            !
+            real(F64), dimension(:), intent(inout) :: X
+            real(F64), dimension(:), intent(inout) :: Y
+            real(F64), dimension(:), intent(inout) :: Z
+            integer, intent(inout)                 :: NGrid
+            integer, dimension(:, :), intent(in)   :: AtomGridLoc
+            type(TAOBasis), intent(in)             :: AOBasis
+            real(F64), intent(in)                  :: QRThresh
+            real(F64), intent(in)                  :: QRThreshLocal
+            real(F64), intent(in)                  :: PhiSquaredThresh
+
+            integer :: NAtoms, NNonEmptyAtoms, NAO
+            integer :: a, g0, g1, M, MaxM
+            integer :: NPivotsA, NGridLocal
+            integer :: Percentage
+            real(F64) :: EpsLocal, PivotThresh, t_Local
+            type(TClock) :: timer_Local
+            real(F64), dimension(:, :), allocatable :: Sgh
+            integer, dimension(:), allocatable :: Pivots
+            real(F64), dimension(:), allocatable :: Xp, Yp, Zp
+
+            if (this_image() /= 1) return
+
+            NAtoms = size(AtomGridLoc, dim=2)
+            NNonEmptyAtoms = 0
+            MaxM = 0
+            do a = 1, NAtoms
+                  M = AtomGridLoc(2, a) - AtomGridLoc(1, a) + 1
+                  if (M > 0) then
+                        NNonEmptyAtoms = NNonEmptyAtoms + 1
+                        MaxM = max(MaxM, M)
+                  end if
+            end do
+            if (NNonEmptyAtoms <= 1) return
+
+            call clock_start(timer_Local)
+            NAO = AOBasis%NAOSpher
+            if (QRThreshLocal > ZERO) then
+                  EpsLocal = QRThreshLocal
+            else
+                  EpsLocal = QRThresh
+            end if
+            PivotThresh = EpsLocal**2
+
+            allocate(Sgh(MaxM, MaxM))
+            allocate(Pivots(MaxM))
+            allocate(Xp(MaxM))
+            allocate(Yp(MaxM))
+            allocate(Zp(MaxM))
+
+            NGridLocal = 0
+            do a = 1, NAtoms
+                  g0 = AtomGridLoc(1, a)
+                  g1 = AtomGridLoc(2, a)
+                  M = g1 - g0 + 1
+                  if (M <= 0) cycle
+                  call thc_LocalChol_Block(Xp, Yp, Zp, NPivotsA, Sgh, Pivots, &
+                        X(g0:g1), Y(g0:g1), Z(g0:g1), M, NAO, AOBasis, &
+                        PivotThresh, PhiSquaredThresh)
+                  X(NGridLocal+1:NGridLocal+NPivotsA) = Xp(1:NPivotsA)
+                  Y(NGridLocal+1:NGridLocal+NPivotsA) = Yp(1:NPivotsA)
+                  Z(NGridLocal+1:NGridLocal+NPivotsA) = Zp(1:NPivotsA)
+                  NGridLocal = NGridLocal + NPivotsA
+            end do
+
+            t_Local = clock_readwall(timer_Local)
+            Percentage = nint(100.0_F64 * real(NGrid - NGridLocal, F64) &
+                  / real(NGrid, F64))
+            call blankline()
+            call msg("Atom-local Cholesky pre-pruning", underline=.true.)
+            call msg("QR relative pivot threshold Eps=" // str(EpsLocal, d=1))
+            call msg("Cholesky absolute pivot threshold Eps**2=" &
+                  // str(PivotThresh, d=1))
+            call msg("Retained " // str(NGridLocal) // " of " // str(NGrid) &
+                  // " points (" // str(Percentage) // "% pruned)")
+            call msg("Average " // str(NGridLocal / NAtoms) &
+                  // " points per atom")
+            call msg("Local pruning completed in " // str(t_Local, d=1) &
+                  // " seconds")
+            NGrid = NGridLocal
+      end subroutine thc_LocalChol_Pivots
+
+
+      subroutine thc_LocalChol_Block(Xp, Yp, Zp, NPivots, Sgh, Pivots, &
+            Xa, Ya, Za, M, NAO, AOBasis, PivotThresh, PhiSquaredThresh)
+            !
+            ! Select pivots of an atomic block of M grid points using
+            ! LAPACK pivoted Cholesky on S(g,h) = (Sum(p) X(g,p)*X(h,p))**2.
+            !
+            real(F64), dimension(:), intent(out)      :: Xp
+            real(F64), dimension(:), intent(out)      :: Yp
+            real(F64), dimension(:), intent(out)      :: Zp
+            integer, intent(out)                      :: NPivots
+            real(F64), dimension(:, :), intent(inout) :: Sgh
+            integer, dimension(:), intent(inout)      :: Pivots
+            real(F64), dimension(M), intent(in)       :: Xa
+            real(F64), dimension(M), intent(in)       :: Ya
+            real(F64), dimension(M), intent(in)       :: Za
+            integer, intent(in)                       :: M
+            integer, intent(in)                       :: NAO
+            type(TAOBasis), intent(in)                :: AOBasis
+            real(F64), intent(in)                     :: PivotThresh
+            real(F64), intent(in)                     :: PhiSquaredThresh
+
+            real(F64), dimension(:, :), allocatable :: Xgp
+            real(F64) :: MaxPhi2
+            integer :: ldS, NAOActive, p, g, idx
+
+            if (M == 1) then
+                  NPivots = 1
+                  Xp(1) = Xa(1)
+                  Yp(1) = Ya(1)
+                  Zp(1) = Za(1)
+                  return
+            end if
+
+            allocate(Xgp(M, NAO))
+            call gridfunc_Orbitals(Xgp, Xa, Ya, Za, M, NAO, AOBasis)
+            !
+            ! Every point surviving becke_RemoveDistantPoints satisfies
+            ! Max(p) |Phi_p(r_g)|**2 > PhiSquaredThresh, so NAOActive >= 1
+            ! and every row of Xgp(:, 1:NAOActive) has nonzero norm.
+            !
+            NAOActive = 0
+            do p = 1, NAO
+                  MaxPhi2 = ZERO
+                  do g = 1, M
+                        MaxPhi2 = max(MaxPhi2, Xgp(g, p)**2)
+                  end do
+                  if (MaxPhi2 > PhiSquaredThresh) then
+                        NAOActive = NAOActive + 1
+                        if (NAOActive < p) then
+                              Xgp(:, NAOActive) = Xgp(:, p)
+                        end if
+                  end if
+            end do
+            if (NAOActive < 1) then
+                  call msg("Internal error in thc_LocalChol_Block: " // &
+                        "no active atomic orbitals above PhiSquaredThresh", &
+                        MSG_ERROR)
+                  error stop
+            end if
+
+            call thc_normalize_Xgp(Xgp(:, 1:NAOActive))
+            call thc_S_lower(Sgh, Xgp(:, 1:NAOActive), M)
+            deallocate(Xgp)
+
+            ldS = size(Sgh, dim=1)
+            call real_PivotedCholeskyPivots(Pivots, NPivots, Sgh, ldS, M, &
+                  PivotThresh)
+            do g = 1, NPivots
+                  idx = Pivots(g)
+                  Xp(g) = Xa(idx)
+                  Yp(g) = Ya(idx)
+                  Zp(g) = Za(idx)
+            end do
+      end subroutine thc_LocalChol_Block
 
 
       subroutine thc_Chol_Pivots(X, Y, Z, NGrid, NGridReduced, AOBasis, QRThresh, &

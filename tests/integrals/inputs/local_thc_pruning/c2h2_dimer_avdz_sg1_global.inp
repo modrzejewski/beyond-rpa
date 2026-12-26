@@ -1,0 +1,29 @@
+! test category: fast
+
+basis aug-cc-pVDZ
+
+scf
+  xcfunc HF
+end
+
+rpa
+  accuracy default
+  TheoryLevel RPA+ph
+end
+
+thc
+  BeckeGridKind sg1
+  LocalPruning false
+end
+
+xyz
+4 4
+C      3.401300     2.703700     5.756200
+C      2.703700     3.401300     6.453800
+H      4.021980     2.083020     5.135520
+H      2.083020     4.021980     7.074480
+C      5.756200     3.401300     2.703700
+C      6.453800     2.703700     3.401300
+H      5.135520     4.021980     2.083020
+H      7.074480     2.083020     4.021980
+end

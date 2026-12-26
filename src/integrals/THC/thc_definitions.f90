@@ -109,6 +109,16 @@ module thc_definitions
             ! the number defined by BeckeGridKind.
             !
             integer   :: NRadial = 0
+            !
+            ! Enable atom-local pivoted Cholesky pre-pruning prior to the
+            ! global molecular Cholesky loop
+            !
+            logical   :: LocalPruning = .true.
+            !
+            ! Relative pivot threshold of the atom-local Cholesky stage.
+            ! A negative value tracks the active global QRThresh.
+            !
+            real(F64) :: QRThreshLocal = -ONE
       contains
             procedure :: read_line => thc_ReadLine
             procedure :: read_block => thc_ReadBlock
@@ -181,7 +191,7 @@ contains
                   call split(val, s1, s2)
                   if (len(s2) == 0) then
                         call msg("Missing value of QRThresh: " // &
-                              "use QRThresh scf|post-scf <value>", MSG_ERROR)
+                              "use QRThresh scf|post-scf|local <value>", MSG_ERROR)
                         error stop
                   end if
                   read(s2, *) a
@@ -194,9 +204,22 @@ contains
                         THCParams%QRThresh = a
                   case ("POST-SCF", "POSTSCF", "POST_SCF")
                         THCParams%QRThreshReduced = a
+                  case ("LOCAL")
+                        THCParams%QRThreshLocal = a
                   case default
                         call msg("Invalid stage of QRThresh: " // s1 // &
-                              " (expected scf or post-scf)", MSG_ERROR)
+                              " (expected scf, post-scf, or local)", MSG_ERROR)
+                        error stop
+                  end select
+            case ("LOCALPRUNING")
+                  select case (uppercase(val))
+                  case ("TRUE")
+                        THCParams%LocalPruning = .true.
+                  case ("FALSE")
+                        THCParams%LocalPruning = .false.
+                  case default
+                        call msg("Invalid LocalPruning: " // val // &
+                              " (expected true or false)", MSG_ERROR)
                         error stop
                   end select
             case ("PHISQUAREDTHRESH")
