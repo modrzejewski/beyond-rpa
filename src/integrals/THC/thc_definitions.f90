@@ -116,7 +116,8 @@ module thc_definitions
             logical   :: LocalPruning = .true.
             !
             ! Relative pivot threshold of the atom-local Cholesky stage.
-            ! A negative value tracks the active global QRThresh.
+            ! A negative value is replaced in drv_eri_run by the active
+            ! global QRThresh.
             !
             real(F64) :: QRThreshLocal = -ONE
       contains
