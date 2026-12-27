@@ -1,0 +1,40 @@
+! test category: slow
+! Reference values computed with accuracy set to ludicrous,
+! without local pruning. Log:
+! tests/rpa/inputs/ph/rpa_ph_avtz_methanol_dimer_0001_accuracy_ludicrous.txt
+! HF A...B = 4.790170E-001
+! Eint(direct ring) = -9.286839E-001
+! Eint(SOSEX) = -4.490013E-002
+! Eint(3rd order ph) = -3.029427E-001
+! Eint(total) = -7.975097E-001
+
+basis aug-cc-pVTZ
+
+scf
+  xcfunc HF
+end
+
+rpa
+  accuracy default
+  TheoryLevel RPA+ph
+end
+
+thc
+  LocalPruning false
+end
+
+xyz
+6 6
+C      0.9000100000    2.35489    0.935480000
+H      0.1408200000    2.42126    1.668790000
+O      2.1684000000    2.20452    1.526030000
+H      0.7328700000    1.45081    0.352020000
+H      2.4071600000    3.03203    2.053620000
+H      0.8951300000    3.16894    0.243850000
+C     -1.5363898734    4.60676   -0.935479762
+H     -1.5412698734    3.79271   -0.243849762
+O     -0.2679998734    4.75713   -1.526029762
+H     -1.7035298734    5.51084   -0.352019762
+H     -0.0292398734    3.92962   -2.053619762
+H     -2.2955798734    4.54039   -1.668789762
+end

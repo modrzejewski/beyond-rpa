@@ -34,7 +34,7 @@ The `thc` block sets the THC parameters. Every keyword is optional. In an SCF-on
 |---|---|
 | `QRThresh scf {value}` | Pivot threshold of the points used in the SCF. |
 | `QRThresh post-scf {value}` | Pivot threshold of the reduced set of points used after the SCF. |
-| `QRThresh local {value}` | Pivot threshold of the atom-local pre-pruning stage. If absent, the active global `QRThresh` is used. |
+| `QRThresh local {value}` | Pivot threshold of the atom-local pre-pruning stage. If absent, the active global `QRThresh` is used. It must not be looser than the active global `QRThresh`. |
 | `LocalPruning {true\|false}` | Enable (`true`, default) or disable (`false`) atom-local Cholesky pre-pruning prior to the global point selection. |
 | `BeckeGridKind {grid}` | Parent molecular grid: `sg1`, `medium`, `fine` or `xfine`, in order of increasing size. |
 | `NRadial {n}` | Number of radial shells of the parent grid. If absent, the number of the selected grid is used. |

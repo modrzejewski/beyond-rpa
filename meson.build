@@ -176,7 +176,7 @@ if pytest.found()
       meson.project_source_root() / 'tests' / 'integrals' / 'test_local_thc_pruning.py'
     ],
     depends: post_build_target,
-    timeout: 300,
+    timeout: 900,
     workdir: meson.project_source_root()
   )
 else

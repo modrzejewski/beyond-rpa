@@ -1,13 +1,14 @@
 ! test category: slow
 ! Reference values computed with accuracy set to ludicrous:
-! EintNadd(direct ring) = 2.222097E-001
-! EintNadd(SOSEX) = -2.932599E-002
-! EintNadd(3rd order ph) = 1.108816E-001
-! EintNadd(total) = -3.018755E-001
+! EintNadd(direct ring) = 2.221839E-001
+! EintNadd(SOSEX) = -2.931812E-002
+! EintNadd(3rd order ph) = 1.108643E-001
+! EintNadd(total) = -3.019107E-001
 
 jobtype uks rpa
 basis aug-cc-pVTZ
 scf
+ threshold gradient 1.0E-7
  xcfunc HF
 end
 

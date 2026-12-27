@@ -367,7 +367,7 @@ contains
             deallocate(W)
             if (THCParams%LocalPruning) then
                   call thc_LocalChol_Pivots(X, Y, Z, NGrid, AtomGridLoc, &
-                        AOBasis, THCParams%QRThresh, THCParams%QRThreshLocal, &
+                        AOBasis, THCParams%QRThreshLocal, &
                         THCParams%PhiSquaredThresh)
             end if
             deallocate(AtomGridLoc)
@@ -862,7 +862,7 @@ contains
 
 
       subroutine thc_LocalChol_Pivots(X, Y, Z, NGrid, AtomGridLoc, AOBasis, &
-            QRThresh, QRThreshLocal, PhiSquaredThresh)
+            QRThreshLocal, PhiSquaredThresh)
             !
             ! Prune each atom-centered grid block independently on image 1
             ! using pivoted Cholesky decomposition of the local metric S.
@@ -873,7 +873,6 @@ contains
             integer, intent(inout)                 :: NGrid
             integer, dimension(:, :), intent(in)   :: AtomGridLoc
             type(TAOBasis), intent(in)             :: AOBasis
-            real(F64), intent(in)                  :: QRThresh
             real(F64), intent(in)                  :: QRThreshLocal
             real(F64), intent(in)                  :: PhiSquaredThresh
 
@@ -881,7 +880,7 @@ contains
             integer :: a, g0, g1, M, MaxM
             integer :: NPivotsA, NGridLocal
             integer :: Percentage
-            real(F64) :: EpsLocal, PivotThresh, t_Local
+            real(F64) :: PivotThresh, t_Local
             type(TClock) :: timer_Local
             real(F64), dimension(:, :), allocatable :: Sgh
             integer, dimension(:), allocatable :: Pivots
@@ -903,12 +902,7 @@ contains
 
             call clock_start(timer_Local)
             NAO = AOBasis%NAOSpher
-            if (QRThreshLocal > ZERO) then
-                  EpsLocal = QRThreshLocal
-            else
-                  EpsLocal = QRThresh
-            end if
-            PivotThresh = EpsLocal**2
+            PivotThresh = QRThreshLocal**2
 
             allocate(Sgh(MaxM, MaxM))
             allocate(Pivots(MaxM))
@@ -936,7 +930,7 @@ contains
                   / real(NGrid, F64))
             call blankline()
             call msg("Atom-local Cholesky pre-pruning", underline=.true.)
-            call msg("QR relative pivot threshold Eps=" // str(EpsLocal, d=1))
+            call msg("QR relative pivot threshold Eps=" // str(QRThreshLocal, d=1))
             call msg("Cholesky absolute pivot threshold Eps**2=" &
                   // str(PivotThresh, d=1))
             call msg("Retained " // str(NGridLocal) // " of " // str(NGrid) &

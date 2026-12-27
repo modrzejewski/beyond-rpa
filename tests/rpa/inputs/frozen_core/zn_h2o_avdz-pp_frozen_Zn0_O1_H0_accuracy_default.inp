@@ -24,6 +24,10 @@ end
 rpa
   TheoryLevel RPA+ph
   accuracy custom
+  ! The decomposition thresholds of Pi(u) and of the THC integrals
+  ! are the bottleneck for accuracy; we perturb the default
+  ! baseline to make them tighter.
+  TargetErrorRandom 1.0E-7
   FrozenOrbitals Zn 0
   FrozenOrbitals O 1
   FrozenOrbitals H 0
@@ -34,6 +38,8 @@ thc
   ! semicore electrons are correlated (FrozenOrbitals Zn 0); we perturb
   ! the default baseline to a finer grid.
   BeckeGridKind medium
+  QRThresh scf 1.0E-5
+  QRThresh post-scf 1.0E-5
 end
 
 xyz

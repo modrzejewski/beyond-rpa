@@ -18,8 +18,13 @@ end
 rpa
   TheoryLevel RPA+ph
   accuracy custom
-  ! Decomposition threshold of Pi(u) is the bottleneck for accuracy
+  ! The decomposition thresholds of Pi(u) and of the THC integrals
+  ! are the bottleneck for accuracy
   TargetErrorRandom 1.0E-7
+end
+
+thc
+  QRThresh post-scf 1.0E-4
 end
 
 xyz

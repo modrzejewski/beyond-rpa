@@ -1,6 +1,14 @@
 ! test category: fast
+! Reference values computed with accuracy set to ludicrous,
+! without local pruning. Log:
+! tests/rpa/inputs/ph/rpa_ph_avtz_h2o_dimer_accuracy_ludicrous.txt
+! HF A...B = -3.681139E+000
+! Eint(direct ring) = -6.851828E-001
+! Eint(SOSEX) = -3.003408E-001
+! Eint(3rd order ph) = 7.712096E-002
+! Eint(total) = -4.589541E+000
 
-basis aug-cc-pVDZ
+basis aug-cc-pVTZ
 
 scf
   xcfunc HF
@@ -12,8 +20,7 @@ rpa
 end
 
 thc
-  BeckeGridKind sg1
-  LocalPruning false
+  LocalPruning true
 end
 
 xyz

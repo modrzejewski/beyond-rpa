@@ -14,14 +14,25 @@ basis def2-SVP
 
 scf
   xcfunc HF
+  eri_algorithm thc
+  LinDepThresh 1.0E-5
 end
 
 rpa
   TheoryLevel RPA+ph
-  accuracy default
+  accuracy custom
+  ! The decomposition thresholds of Pi(u) and of the THC integrals
+  ! are the bottleneck for accuracy; we perturb the default
+  ! baseline to make them tighter.
+  TargetErrorRandom 1.0E-7
   FrozenOrbitals Xe 9
   FrozenOrbitals O 1
   FrozenOrbitals H 0
+end
+
+thc
+  QRThresh scf 1.0E-5
+  QRThresh post-scf 1.0E-5
 end
 
 xyz
