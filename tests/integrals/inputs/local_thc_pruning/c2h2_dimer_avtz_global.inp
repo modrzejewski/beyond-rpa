@@ -1,0 +1,36 @@
+! test category: slow
+! Reference values computed with accuracy set to ludicrous,
+! without local pruning. Log:
+! tests/rpa/inputs/ph/rpa_ph_avtz_acetylene_dimer_0001_accuracy_ludicrous.txt
+! HF A...B = 1.838994E-004
+! Eint(direct ring) = -5.939572E-001
+! Eint(SOSEX) = -2.932892E-002
+! Eint(3rd order ph) = -1.783835E-001
+! Eint(total) = -8.014858E-001
+
+basis aug-cc-pVTZ
+
+scf
+  xcfunc HF
+end
+
+rpa
+  accuracy default
+  TheoryLevel RPA+ph
+end
+
+thc
+  LocalPruning false
+end
+
+xyz
+4 4
+C      3.40130      2.70370      5.75620
+C      2.70370      3.40130      6.45380
+H      4.02198      2.08302      5.13552
+H      2.08302      4.02198      7.07448
+C      5.75620      3.40130      2.70370
+C      6.45380      2.70370      3.40130
+H      5.13552      4.02198      2.08302
+H      7.07448      2.08302      4.02198
+end

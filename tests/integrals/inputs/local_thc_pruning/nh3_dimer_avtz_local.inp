@@ -1,4 +1,12 @@
-! test category: slow
+! test category: fast
+! Reference values computed with accuracy set to ludicrous,
+! without local pruning. Log:
+! tests/rpa/inputs/ph/rpa_ph_avtz_ammonia_dimer_0001_accuracy_ludicrous.txt
+! HF A...B = -1.350835E+000
+! Eint(direct ring) = -7.412146E-001
+! Eint(SOSEX) = -9.551467E-002
+! Eint(3rd order ph) = -1.836430E-001
+! Eint(total) = -2.371207E+000
 
 basis aug-cc-pVTZ
 
@@ -12,7 +20,6 @@ rpa
 end
 
 thc
-  BeckeGridKind sg1
   LocalPruning true
 end
 

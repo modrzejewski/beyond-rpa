@@ -5,13 +5,15 @@ This module functions simultaneously as an automated pytest suite and a manual
 standalone debugging script.
 
 It validates two-stage local/global Cholesky THC grid pruning (LocalPruning true)
-against single-stage global-only Cholesky pruning (LocalPruning false):
+and single-stage global-only Cholesky pruning (LocalPruning false):
 1. Single-atom invariance (NAtoms == 1): verifies that the local stage is
    bypassed and produces identical pivot counts and converged HF-THC energy.
 2. Multi-atom dimers (RPA+ph counterpoise interaction energies): verifies that
    atom-local pre-pruning strictly reduces the parent Becke grid prior to the
-   global stage while reproducing all HF and post-SCF RPA+ph interaction energy
-   components within the specified tolerance.
+   global stage. Compares the HF and post-SCF RPA+ph interaction energy
+   components, computed at the default accuracy with and without local pruning,
+   against the same reference. The reference values, computed with accuracy set
+   to ludicrous, are in the preamble of each input.
 
 To run the test suite:
 - Pytest Mode: `pytest tests/integrals/test_local_thc_pruning.py [--full]`
@@ -145,6 +147,24 @@ def extract_interaction_energies(text: str) -> dict:
     return terms
 
 
+def extract_reference_energies(filepath: Path) -> dict:
+    """
+    Read the reference interaction energies from the input preamble.
+    """
+    preamble = "\n".join(utils.preamble_lines(filepath.read_text()))
+    terms = {}
+    for term in INTERACTION_TERMS:
+        match = re.search(
+            r"^!\s*" + re.escape(term) + r"\s*=\s*" + FLOAT_REGEX,
+            preamble,
+            re.MULTILINE,
+        )
+        if not match:
+            raise KeyError(f"Reference {term} missing from the preamble of {filepath.name}")
+        terms[term] = float(match.group(1))
+    return terms
+
+
 @pytest.mark.parametrize(
     "filepath, global_filepath",
     [
@@ -207,28 +227,34 @@ def test_dimer_local_pruning(filepath: Path, global_filepath: Path, record_prope
     record_property("local_grid", counts["local"])
     record_property("final_grid", counts["final"])
 
-    calc = extract_interaction_energies(res_local.stdout)
-    ref = extract_interaction_energies(res_global.stdout)
+    failures = []
+    for input_file, result, label in (
+        (filepath, res_local, "local pruning on"),
+        (global_filepath, res_global, "local pruning off"),
+    ):
+        ref = extract_reference_energies(input_file)
+        calc = extract_interaction_energies(result.stdout)
+        for term in INTERACTION_TERMS:
+            assert term in calc, f"Calculated {term} missing from {input_file.name} output"
+            dev = abs(calc[term] - ref[term])
+            record_property(f"reference {term}, {label}", ref[term])
+            record_property(f"calculated {term}, {label}", calc[term])
+            record_property(f"deviation {term}, {label}", dev)
+            if calc[term] != pytest.approx(ref[term], abs=TOLERANCE_INTERACTION):
+                failures.append(f"{term}, {label}: deviation {dev:.2e} kcal/mol")
 
-    for term in INTERACTION_TERMS:
-        assert term in ref, f"Reference {term} missing from {global_filepath.name} output"
-        assert term in calc, f"Calculated {term} missing from {filepath.name} output"
-        dev = abs(calc[term] - ref[term])
-        record_property(f"reference {term}", ref[term])
-        record_property(f"calculated {term}", calc[term])
-        record_property(f"deviation {term}", dev)
-
-    for term in INTERACTION_TERMS:
-        dev = abs(calc[term] - ref[term])
-        assert calc[term] == pytest.approx(ref[term], abs=TOLERANCE_INTERACTION), (
-            f"{term} deviation ({dev:.2e} kcal/mol) exceeds {TOLERANCE_INTERACTION:.1e} kcal/mol"
-        )
+    assert not failures, (
+        f"Deviations exceed {TOLERANCE_INTERACTION:.1e} kcal/mol:\n" + "\n".join(failures)
+    )
 
 
-def table_row(term: str, unit: str, ref: float, calc: float, tol: float) -> str:
+def table_row(term: str, label: str, unit: str, ref: float, calc: float, tol: float) -> str:
     dev = abs(calc - ref)
     status = "PASSED" if dev <= tol else "FAILED"
-    return f"{term:<18} | {unit:<8} | {ref:>16.8f} | {calc:>16.8f} | {dev:>10.2e} | {status}"
+    return (
+        f"{term:<18} | {label:<7} | {unit:<8} | {ref:>16.8f} | "
+        f"{calc:>16.8f} | {dev:>10.2e} | {status}"
+    )
 
 
 if __name__ == "__main__":
@@ -259,8 +285,8 @@ if __name__ == "__main__":
     )
 
     header = (
-        f"{'Term':<18} | {'Unit':<8} | {'Ref (1-stage)':>16} | "
-        f"{'Calc (2-stage)':>16} | {'Deviation':>10} | Status"
+        f"{'Term':<18} | {'Pruning':<7} | {'Unit':<8} | {'Reference':>16} | "
+        f"{'Calculated':>16} | {'Deviation':>10} | Status"
     )
     width = len(header)
     print("\n" + "." * width)
@@ -283,7 +309,7 @@ if __name__ == "__main__":
         print(f"done ({elapsed:.2f}s)")
         e_local = extract_scf_energy(res_local.stdout)
         e_global = extract_scf_energy(res_global.stdout)
-        print(table_row("E(HF)", "Eh", e_global, e_local, TOLERANCE_SINGLE_ATOM))
+        print(table_row("E(HF)", "on/off", "Eh", e_global, e_local, TOLERANCE_SINGLE_ATOM))
         print("-" * width)
 
     for local_f, global_f in get_dimer_pairs():
@@ -300,14 +326,18 @@ if __name__ == "__main__":
             print("-" * width)
             continue
         print(f"done ({elapsed:.2f}s)")
-        calc = extract_interaction_energies(res_local.stdout)
-        ref = extract_interaction_energies(res_global.stdout)
-        for term in INTERACTION_TERMS:
-            if term not in ref or term not in calc:
-                print(
-                    f"{term:<18} | {'kcal/mol':<8} | {'N/A':>16} | "
-                    f"{'N/A':>16} | {'N/A':>10} | ERROR"
-                )
-                continue
-            print(table_row(term, "kcal/mol", ref[term], calc[term], TOLERANCE_INTERACTION))
+        for input_file, result, label in (
+            (local_f, res_local, "on"),
+            (global_f, res_global, "off"),
+        ):
+            ref = extract_reference_energies(input_file)
+            calc = extract_interaction_energies(result.stdout)
+            for term in INTERACTION_TERMS:
+                if term not in calc:
+                    print(
+                        f"{term:<18} | {label:<7} | {'kcal/mol':<8} | {ref[term]:>16.8f} | "
+                        f"{'N/A':>16} | {'N/A':>10} | ERROR"
+                    )
+                    continue
+                print(table_row(term, label, "kcal/mol", ref[term], calc[term], TOLERANCE_INTERACTION))
         print("-" * width)
