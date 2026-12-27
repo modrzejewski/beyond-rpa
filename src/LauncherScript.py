@@ -199,6 +199,15 @@ datestr_finish = datetime_finish.strftime(dateformat)
 print("% Job finished at {{datestr}}".format(datestr=datestr_finish))
 print("% Total wall clock time [hours]: {{WALLHOURS:.3f}}".format(WALLHOURS=wallhours))
 sys.stdout.flush()
+#
+# Return the exit code of the main program. A negative code denotes
+# termination by a signal. It is converted to the shell convention,
+# 128 + signal number.
+#
+exit_code = process.returncode
+if exit_code < 0:
+    exit_code = 128 - exit_code
+sys.exit(exit_code)
 """.format(BUILDDATE=BuildDate, 
            STACKSIZE_THREADS=stacksize_threads,
            UNLIMITED_MAIN_STACK=unlimited_main_stack,

@@ -1,0 +1,17 @@
+! test category: fast
+
+basis aug-cc-pVTZ
+
+scf
+  xcfunc HF
+  eri_algorithm thc
+end
+
+thc
+  LocalPruning true
+end
+
+xyz
+1
+Ne     0.000000     0.000000     0.000000
+end

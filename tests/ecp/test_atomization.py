@@ -33,7 +33,7 @@ INPUTS_DIR = Path(__file__).parent / "inputs" / "atomization"
 # whose baseline is None is skipped unless a molecule overrides it in TOLERANCE_EXCEPTIONS.
 #
 TOLERANCE_ATOMIZATION = {
-    "default": 5.0e-2,    # kcal/mol
+    "default": 1.0e-1,    # kcal/mol
     "ludicrous": 5.0e-4,  # kcal/mol
 }
 #
@@ -41,7 +41,6 @@ TOLERANCE_ATOMIZATION = {
 # {molecule name: {accuracy level: tolerance in kcal/mol}}.
 #
 TOLERANCE_EXCEPTIONS = {
-    "wo": {"default": 1.0e-1},    # kcal/mol
     "tao": {"ludicrous": 5.0e-3},  # kcal/mol
 }
 

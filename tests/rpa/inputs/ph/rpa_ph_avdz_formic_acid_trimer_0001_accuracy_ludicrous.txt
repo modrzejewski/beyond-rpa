@@ -1,46 +1,46 @@
-% Job started at Fri Aug 14 20:53:35 UTC 2026
+% Job started at Sun Dec 27 11:22:36 UTC 2026
 % User                     modrzejewski
-% Node name                e1787
-% Executable               /mnt/storage_6/project_data/pl0415-02/beyond-rpa/bin/a
+% Node name                e1215
+% Executable               /mnt/storage_6/project_data/pl0415-03/marcin/two-step-pruning/beyond-rpa_2step/bin/a
 % Launcher                 
 % Compiler command         ifort -qopenmp -O3 -xHost -no-prec-div -i8 -qmkl -coarray -warn all -I./obj/
-% Source compiled at       Fri Aug 14 12:03:57 UTC 2026
-% Process ID               13306
-% Job identifier           20260814205335_13306
+% Source compiled at       Sat Dec 26 21:23:08 UTC 2026
+% Process ID               524331
+% Job identifier           20261227112236_524331
 % Stack size (main thread) unlimited
 % Stack size (other)       65536 kB
-MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra process manager was found
  ----------------------------------------------------------------------------
  LOADED INPUT FILE
- /mnt/storage_6/project_data/pl0415-02/beyond-rpa/tests/rpa/inputs/ph new/rpa_ph_avdz_formic_acid_trimer_0001_accuracy_ludicrous.inp
+ /mnt/storage_6/project_data/pl0415-03/marcin/two-step-pruning/ph_references_1e-7/rpa_ph_avdz_formic_acid_trimer_0001_accuracy_ludicrous.inp
  ----------------------------------------------------------------------------
- > jobtype uks rpa                                                                 
- > basis aug-cc-pVDZ                                                               
- > scf                                                                             
- > xcfunc HF                                                                       
- > end                                                                             
- > rpa                                                                             
- > accuracy ludicrous                                                              
- > TheoryLevel RPA+ph                                                              
- > end                                                                             
- > xyz                                                                             
- > 5 5 5                                                                           
- > C 1.624567367218528 1.1108624528748128 0.8890707642171656                       
- > O 0.8778833320899555 0.5018796267273972 0.001412369929836787                    
- > O 2.856646161649121 1.2222547708334826 0.7827577738905311                       
- > H 1.4582009671123854 0.11821600622660995 -0.7757349465550609                    
- > H 1.0611529418512515 1.5270433945612862 1.7411272199175354                      
- > C 3.495932481781436 -0.6611373825251743 -1.78892908938285                       
- > O 4.242616695910011 -1.2701202686726205 -2.676587413670156                      
- > O 2.263853926350834 -0.5497450655665199 -1.8952420807094654                     
- > H 3.662299120887641 -1.6537840231733905 -3.4537349205550743                     
- > H 4.05934738414873 -0.24495644083869994 -0.9368723966824488                     
- > C 1.624567367218528 -2.4331374575251874 0.8890707642171656                      
- > O 0.8778833320899555 -3.042120283672603 0.001412369929836787                    
- > O 2.856646161649121 -2.3217451395665174 0.7827577738905311                      
- > H 1.4582009671123854 -3.4257839041733904 -0.7757349465550609                    
- > H 1.0611529418512515 -2.016956515838714 1.7411272199175354                      
- > end                                                                             
+ > jobtype uks rpa
+ > basis aug-cc-pVDZ
+ > scf
+ > threshold gradient 1.0E-7 
+ > xcfunc HF 
+ > end
+ > rpa
+ > accuracy ludicrous 
+ > TheoryLevel RPA+ph 
+ > end
+ > xyz
+ > 5 5 5
+ > C 1.624567367218528 1.1108624528748128 0.8890707642171656
+ > O 0.8778833320899555 0.5018796267273972 0.001412369929836787
+ > O 2.856646161649121 1.2222547708334826 0.7827577738905311
+ > H 1.4582009671123854 0.11821600622660995 -0.7757349465550609
+ > H 1.0611529418512515 1.5270433945612862 1.7411272199175354
+ > C 3.495932481781436 -0.6611373825251743 -1.78892908938285
+ > O 4.242616695910011 -1.2701202686726205 -2.676587413670156
+ > O 2.263853926350834 -0.5497450655665199 -1.8952420807094654
+ > H 3.662299120887641 -1.6537840231733905 -3.4537349205550743
+ > H 4.05934738414873 -0.24495644083869994 -0.9368723966824488
+ > C 1.624567367218528 -2.4331374575251874 0.8890707642171656
+ > O 0.8778833320899555 -3.042120283672603 0.001412369929836787
+ > O 2.856646161649121 -2.3217451395665174 0.7827577738905311
+ > H 1.4582009671123854 -3.4257839041733904 -0.7757349465550609
+ > H 1.0611529418512515 -2.016956515838714 1.7411272199175354
+ > end
  ----------------------------------------------------------------------------
                                 SCF for H6C3O6                               
  ----------------------------------------------------------------------------
@@ -67,80 +67,88 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  ----------------------------------------------------------------------------
  #    Dmax        Memory (MB)    NPivots     %    Time        
  ----------------------------------------------------------------------------
- 1    1.4E-001    3.0E+002       137         25   3.2E-001    
- 2    1.9E-002    3.9E+002       580         33   4.2E-001    
- 3    8.5E-004    3.5E+002       882         43   2.8E-001    
- 4    8.1E-005    3.9E+002       1286        58   2.7E-001    
- 5    6.5E-006    3.8E+002       1639        76   2.2E-001    
- 6    1.8E-006    2.6E+002       1986        92   1.5E-001    
- 7    3.2E-007    1.4E+002       2262        99   6.8E-002    
- 8    1.1E-007    4.0E+001       2383        100  2.4E-002    
- 9    1.0E-007    8.1E-001       2388        100  1.9E-003    
+ 1    1.4E-001    3.0E+002       137         25   6.2E-001    
+ 2    1.9E-002    3.9E+002       580         33   6.8E-001    
+ 3    8.5E-004    3.5E+002       882         43   4.2E-001    
+ 4    8.1E-005    3.9E+002       1286        58   4.3E-001    
+ 5    6.5E-006    3.8E+002       1639        76   3.0E-001    
+ 6    1.8E-006    2.6E+002       1986        92   1.9E-001    
+ 7    3.2E-007    1.4E+002       2262        99   8.5E-002    
+ 8    1.1E-007    4.0E+001       2383        100  2.5E-002    
+ 9    1.0E-007    8.1E-001       2388        100  1.6E-003    
 
  Step 1 of the Cholesky decomposition completed
  Computed 2388 pivots
  Largest residual Dpq: 1.0E-007
  NCholesky/NAO = 9.1E+000
- Step 1 of Cholesky decomposition completed in 1.8E+000 seconds
+ Step 1 of Cholesky decomposition completed in 2.8E+000 seconds
  Detailed timings in seconds
- Subtract prev contribs I (M-R**T*R)     2.5E-001
- Subtract prev contribs II (Rk)          8.1E-001
- Two-electron integrals                  6.3E-001
- Reallocation                            5.3E-002
+ Subtract prev contribs I (M-R**T*R)     2.4E-001
+ Subtract prev contribs II (Rk)          1.2E+000
+ Two-electron integrals                  1.2E+000
+ Reallocation                            7.4E-002
 
- Step 2 of Cholesky decomposition completed in 7.4E-002 seconds
+ Step 2 of Cholesky decomposition completed in 8.4E-002 seconds
  Detailed timings in seconds
- Reduced-dimension matrix V    3.0E-002
- V=L*L**T                      1.2E-002
- L**(-1)                       3.2E-002
+ Reduced-dimension matrix V    6.3E-002
+ V=L*L**T                      9.4E-003
+ L**(-1)                       1.1E-002
 
  Full-dimension Cholesky vectors of the Coulomb matrix will be stored in memory
- Cholesky vectors computed in 7.7E-001 seconds
+ Cholesky vectors computed in 1.4E+000 seconds
 
  ----------------------------------------------------------------------------
  Tensor hypercontraction
  ----------------------------------------------------------------------------
- Initial Becke grid: SG-1 55740 points
- Discarded 12573 points with Becke weight <= 0.0E+000
+ Initial Becke grid: SG-1 56664 points
+ Discarded 12526 points with Becke weight <= 0.0E+000
  Discarded 4544 points with Max|PhiP(r)|**2 <= 1.0E-011
- Final grid: 38623
- Average 2574 points per atom
+ Final grid: 39594
+ Average 2639 points per atom
+
+ Atom-local Cholesky pre-pruning
+ -------------------------------
+ QR relative pivot threshold Eps=1.0E-004
+ Cholesky absolute pivot threshold Eps**2=1.0E-008
+ Retained 16906 of 39594 points (57% pruned)
+ Average 1127 points per atom
+ Local pruning completed in 2.9E+000 seconds
 
  Pivoted Cholesky decomposition with on-the-fly generation of matrix S
  ---------------------------------------------------------------------
  QR relative pivot threshold Eps=1.0E-004
  Block dimension: 500 Cholesky vectors per macro iteration
- Starting from Becke grid composed of 38623 points
+ Starting from Becke grid composed of 16906 points
  Cholesky absolute pivot threshold Eps**2=1.0E-008
 
  ----------------------------------------------------------------------------
  #    Dmax        Memory (MB)    NPivots     %    Time        
  ----------------------------------------------------------------------------
- 1    2.9E-001    2.2E+002       500         1    1.8E+000    
- 2    3.4E-002    3.7E+002       1000        3    2.4E+000    
- 3    3.8E-003    5.1E+002       1500        4    2.8E+000    
- 4    4.1E-004    6.4E+002       2000        5    3.2E+000    
- 5    7.0E-005    7.7E+002       2500        7    3.5E+000    
- 6    1.4E-005    9.0E+002       3000        8    3.8E+000    
- 7    3.3E-006    1.0E+003       3500        10   4.2E+000    
- 8    8.2E-007    1.1E+003       4000        12   4.6E+000    
- 9    2.1E-007    1.2E+003       4500        16   4.9E+000    
- 10   5.4E-008    1.3E+003       5000        45   4.8E+000    
- 11   1.5E-008    9.3E+002       5500        97   3.5E+000    
- 12   9.9E-009    5.1E+001       5649        100  4.0E-002    
+ 1    2.9E-001    9.8E+001       500         3    7.5E-001    
+ 2    3.4E-002    1.6E+002       1000        6    1.2E+000    
+ 3    3.6E-003    2.1E+002       1500        9    1.6E+000    
+ 4    4.2E-004    2.7E+002       2000        12   2.1E+000    
+ 5    6.8E-005    3.1E+002       2500        15   2.4E+000    
+ 6    1.4E-005    3.6E+002       3000        18   2.8E+000    
+ 7    3.3E-006    4.0E+002       3500        21   3.1E+000    
+ 8    8.3E-007    4.4E+002       4000        24   3.4E+000    
+ 9    2.1E-007    4.7E+002       4500        29   3.8E+000    
+ 10   5.4E-008    4.8E+002       5000        51   3.8E+000    
+ 11   1.4E-008    3.6E+002       5500        96   2.7E+000    
+ 12   1.0E-008    3.3E+001       5638        100  3.1E-002    
  ----------------------------------------------------------------------------
- Rank-revealing decomposition converged with 5649 pivots
- Average 376 points per atom
+ Rank-revealing decomposition converged with 5638 pivots
+ Average 375 points per atom
  NGridTHC/NAO=2.2E+001
- Total time 4.0E+001 seconds
+ Total time 2.8E+001 seconds
 
  Detailed timings
  ----------------
- Orbital values Xgp                 5.4E-001
- Overlap matrix S + Cholesky vecs   3.9E+001
- Reallocation                       2.1E-001
+ Orbital values Xgp                 2.7E-001
+ Overlap matrix S + Cholesky vecs   2.7E+001
+ Reallocation                       1.8E-001
 
- THC grid completed in 4.0E+001 seconds
+ THC grid completed in 3.1E+001 seconds
  Least squares fitting of Z: LDL**T linear system solver
  thc_Z will use precomputed full set of Cholesky vectors
  THC least squares completed in 1.4E+000 seconds
@@ -156,7 +164,7 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  shell parameter sets                         23
  spherical AOs                                261
  max angular momentum                         2
- parameter set                                aug-cc-pVDZ
+ parameter set                                aug-cc-pVDZ (basis-sets/cc-repo)
  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 
  SCF guess: superposition of atomic densities
  Starting self-consistent field iterations (spin-restricted singlet)
@@ -167,8 +175,8 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Replicated-data parallel SCF
  ----------------------------
  Processes                               1
- Threads/process                         48
- Allocated 1.6E-002 GiB of scratch space for the KS matrix build
+ Threads/process                         16
+ Allocated 6.2E-003 GiB of scratch space for the KS matrix build
  ----------------------------------------------------------------------------
  Spherical harmonic basis contains 261 vectors
  Linear independence thresh: Eig(S) > 1.0E-006
@@ -177,38 +185,35 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Convergence conditions
  ----------------------
  RhoDiff < 1.0E-006
- OrbGrad < 2.0E-005
+ OrbGrad < 1.0E-007
  Max number of macroiters: 128
  ------------------------------------------------------------------------------
  #           Energy        EDiff    RhoDiff  OrbGrad  OrbShift NStored Time     
  ------------------------------------------------------------------------------
- 0         -174.4697726974                                        0    2.3E+000 
- 1         -522.7997783216           2.2E+03                      0    2.3E+000 
- 2         -550.5982981078 -2.8E+01  5.1E+00  7.2E-01  3.4E+00    1    2.3E+000 
- 3         -560.3259662191 -9.7E+00  2.2E+00  4.0E-01  2.4E+00    2    2.3E+000 
- 4         -564.2354215513 -3.9E+00  7.8E+00  3.2E-01  1.0E+00    3    2.3E+000 
- 5         -565.9840470110 -1.7E+00  2.7E+00  2.3E-01  5.7E-01    4    2.3E+000 
- 6         -566.3095430874 -3.3E-01  2.4E-01  4.3E-02  0.0E+00    5    2.3E+000 
- 7         -566.3573196975 -4.8E-02  1.2E-01  3.4E-02  0.0E+00    6    2.3E+000 
- 8         -566.3714288311 -1.4E-02  5.5E-02  1.2E-02  0.0E+00    7    2.3E+000 
- 9         -566.3736151942 -2.2E-03  1.7E-02  6.2E-03  0.0E+00    8    2.3E+000 
- 10        -566.3738993239 -2.8E-04  7.2E-03  1.4E-03  0.0E+00    8    2.3E+000 
- 11        -566.3739467067 -4.7E-05  3.3E-03  9.6E-04  0.0E+00    8    2.3E+000 
- 12        -566.3739594113 -1.3E-05  1.7E-03  3.3E-04  0.0E+00    8    2.3E+000 
- 13        -566.3739602190 -8.1E-07  5.6E-04  7.8E-05  0.0E+00    8    2.3E+000 
- 14        -566.3739603392 -1.2E-07  1.7E-04  3.3E-05  0.0E+00    8    2.3E+000 
- 15        -566.3739603691 -3.0E-08  7.9E-05  1.7E-05  0.0E+00    8    2.3E+000 
- 16        -566.3739603731 -4.0E-09  2.6E-05  4.6E-06  0.0E+00    8    2.3E+000 
- 17        -566.3739603736 -5.4E-10  9.0E-06  1.9E-06  0.0E+00    8    2.3E+000 
- 18        -566.3739603737 -1.1E-10  6.2E-06  1.1E-06  0.0E+00    8    2.3E+000 
- 19        -566.3739603737 -3.0E-11  2.6E-06  5.9E-07  0.0E+00    8    2.3E+000 
- 20        -566.3739603737 -4.3E-12  7.4E-07  1.8E-07  0.0E+00    8    2.3E+000 
+ 0         -563.6293231421                                        0    6.2E+000 
+ 1         -565.5237368934           5.0E-01                      0    6.1E+000 
+ 2         -565.7943024294 -2.7E-01  4.1E-01  1.1E-01  0.0E+00    1    6.1E+000 
+ 3         -565.7528610298  4.1E-02  4.6E-01  1.1E-01  0.0E+00    2    6.1E+000 
+ 3*        -565.9714519144 -1.8E-01  4.1E-01  1.1E-01  8.6E-02    2    6.1E+000 
+ 4         -566.3689538090 -4.0E-01  2.0E-01  8.8E-02  0.0E+00    3    6.1E+000 
+ 5         -566.3735932139 -4.6E-03  2.7E-02  9.5E-03  0.0E+00    4    6.1E+000 
+ 6         -566.3738690999 -2.8E-04  7.5E-03  2.2E-03  0.0E+00    5    6.1E+000 
+ 7         -566.3739560208 -8.7E-05  4.3E-03  1.5E-03  0.0E+00    6    6.1E+000 
+ 8         -566.3739597078 -3.7E-06  7.9E-04  1.6E-04  0.0E+00    7    6.1E+000 
+ 9         -566.3739603441 -6.4E-07  2.6E-04  6.1E-05  0.0E+00    8    6.1E+000 
+ 10        -566.3739603680 -2.4E-08  7.0E-05  1.5E-05  0.0E+00    8    6.1E+000 
+ 11        -566.3739603721 -4.1E-09  3.0E-05  8.1E-06  0.0E+00    8    6.1E+000 
+ 12        -566.3739603735 -1.4E-09  1.5E-05  4.4E-06  0.0E+00    8    6.1E+000 
+ 13        -566.3739603737 -1.3E-10  4.6E-06  9.8E-07  0.0E+00    8    6.1E+000 
+ 14        -566.3739603737 -1.8E-11  2.1E-06  4.9E-07  0.0E+00    8    6.1E+000 
+ 15        -566.3739603737 -1.1E-12  1.1E-06  1.9E-07  0.0E+00    8    6.1E+000 
+ 16        -566.3739603737 -2.5E-12  4.3E-07  9.2E-08  0.0E+00    8    6.1E+000 
  ------------------------------------------------------------------------------
  SCF converged
- Converged energy                        -566.373960373739   
+ Converged energy                        -566.373960373685   
  ------------------------------------------------------------------------------
- Ehomo [eV]                              -12.092523400072    
- Elumo [eV]                              0.590058417463      
+ Ehomo [eV]                              -12.092521597453    
+ Elumo [eV]                              0.590058464548      
 
  dipole moment (Debye)
         x              y              z       
@@ -216,20 +221,20 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
 
  traceless quadrupole moment (Debye*Angs)
                        x              y              z       
- x                  -1.899E+001    -1.584E+000    -1.492E+001
- y                  -1.584E+000     1.270E+001     7.101E+000
- z                  -1.492E+001     7.101E+000     6.291E+000
+ x                  -1.182E+001    -1.584E+000    -1.492E+001
+ y                  -1.584E+000    -1.636E+000     7.101E+000
+ z                  -1.492E+001     7.101E+000     1.346E+001
 
  ----------------------------------------------------------------------------
  Timings (seconds)
- * mean-field hamiltonian     4.8E+001
- * solver (setting up eqns)   1.4E-001
- * solver (energy estimate)   3.3E-003
- * solver (orthogonalization) 5.5E-003
- * solver (rotation matrix X) 2.0E-002
- * solver (exponential of X)  4.8E-002
- * solver (total)             2.2E-001
- * total SCF                  4.8E+001
+ * mean-field hamiltonian     1.1E+002
+ * solver (setting up eqns)   8.1E-002
+ * solver (energy estimate)   1.3E-003
+ * solver (orthogonalization) 3.9E-003
+ * solver (rotation matrix X) 2.4E-002
+ * solver (exponential of X)  2.5E-002
+ * solver (total)             1.4E-001
+ * total SCF                  1.1E+002
  ----------------------------------------------------------------------------
                SCF for Monomer A: H2CO2 + ghost centers H4C2O4               
  ----------------------------------------------------------------------------
@@ -246,7 +251,7 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  shell parameter sets                         23
  spherical AOs                                261
  max angular momentum                         2
- parameter set                                aug-cc-pVDZ
+ parameter set                                aug-cc-pVDZ (basis-sets/cc-repo)
  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 
  SCF guess: superposition of atomic densities
  Starting self-consistent field iterations (spin-restricted singlet)
@@ -257,8 +262,8 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Replicated-data parallel SCF
  ----------------------------
  Processes                               1
- Threads/process                         48
- Allocated 1.6E-002 GiB of scratch space for the KS matrix build
+ Threads/process                         16
+ Allocated 6.2E-003 GiB of scratch space for the KS matrix build
  ----------------------------------------------------------------------------
  Spherical harmonic basis contains 261 vectors
  Linear independence thresh: Eig(S) > 1.0E-006
@@ -267,33 +272,46 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Convergence conditions
  ----------------------
  RhoDiff < 1.0E-006
- OrbGrad < 2.0E-005
+ OrbGrad < 1.0E-007
  Max number of macroiters: 128
  ------------------------------------------------------------------------------
  #           Energy        EDiff    RhoDiff  OrbGrad  OrbShift NStored Time     
  ------------------------------------------------------------------------------
- 0          -61.8266185745                                        0    9.0E-001 
- 1         -174.4586399460           1.7E+03                      0    8.6E-001 
- 2         -184.8640992877 -1.0E+01  4.3E+00  6.8E-01  3.2E+00    1    8.7E-001 
- 3         -188.3733175858 -3.5E+00  5.5E+00  3.7E-01  1.4E+00    2    8.7E-001 
- 4         -188.7555460220 -3.8E-01  2.2E+00  8.2E-02  0.0E+00    3    8.8E-001 
- 5         -188.7810228805 -2.5E-02  6.8E-02  1.4E-02  0.0E+00    4    8.7E-001 
- 6         -188.7844982002 -3.5E-03  4.3E-02  1.0E-02  0.0E+00    5    8.7E-001 
- 7         -188.7856181209 -1.1E-03  2.2E-02  5.3E-03  0.0E+00    6    8.7E-001 
- 8         -188.7857835589 -1.7E-04  7.2E-03  1.8E-03  0.0E+00    7    8.7E-001 
- 9         -188.7857995862 -1.6E-05  1.6E-03  4.6E-04  0.0E+00    8    8.7E-001 
- 10        -188.7858018731 -2.3E-06  7.1E-04  1.5E-04  0.0E+00    8    8.7E-001 
- 11        -188.7858020323 -1.6E-07  1.9E-04  5.0E-05  0.0E+00    8    8.8E-001 
- 12        -188.7858020383 -6.1E-09  5.2E-05  7.4E-06  0.0E+00    8    8.7E-001 
- 13        -188.7858020393 -9.5E-10  1.7E-05  4.6E-06  0.0E+00    8    8.8E-001 
- 14        -188.7858020393 -4.5E-11  3.4E-06  1.3E-06  0.0E+00    8    8.7E-001 
- 15        -188.7858020393 -4.4E-12  7.1E-07  1.9E-07  0.0E+00    8    8.8E-001 
+ 0         -187.8522589918                                        0    2.1E+000 
+ 1         -188.4493542291           5.1E-01                      0    2.1E+000 
+ 2         -188.5150459625 -6.6E-02  4.4E-01  1.3E-01  0.0E+00    1    2.1E+000 
+ 3         -188.4137239847  1.0E-01  5.1E-01  1.5E-01  0.0E+00    2    2.1E+000 
+ 3*        -188.5442089715 -2.9E-02  4.6E-01  1.5E-01  7.8E-02    2    2.1E+000 
+ 4         -188.7823219782 -2.4E-01  2.4E-01  1.2E-01  0.0E+00    3    2.1E+000 
+ 5         -188.7855696745 -3.2E-03  3.2E-02  1.5E-02  0.0E+00    4    2.1E+000 
+ 6         -188.7857911173 -2.2E-04  5.6E-03  2.0E-03  0.0E+00    5    2.1E+000 
+ 7         -188.7857998842 -8.8E-06  1.7E-03  4.0E-04  0.0E+00    6    2.1E+000 
+ 8         -188.7858018731 -2.0E-06  6.1E-04  1.9E-04  0.0E+00    7    2.1E+000 
+ 9         -188.7858020219 -1.5E-07  2.0E-04  4.5E-05  0.0E+00    8    2.1E+000 
+ 10        -188.7858020377 -1.6E-08  6.2E-05  1.7E-05  0.0E+00    8    2.1E+000 
+ 11        -188.7858020392 -1.5E-09  2.1E-05  4.7E-06  0.0E+00    8    2.1E+000 
+ 12        -188.7858020393 -1.1E-10  6.3E-06  1.0E-06  0.0E+00    8    2.1E+000 
+ 13        -188.7858020393 -8.8E-12  1.6E-06  3.4E-07  0.0E+00    8    2.1E+000 
+ 14        -188.7858020393  6.3E-13  3.9E-07  1.1E-07  0.0E+00    8    2.1E+000 
+ 14*       -188.7858020393  3.4E-13  2.7E-07  1.1E-07  3.1E-01    8    2.1E+000 
+ 14*       -188.7858020393  4.5E-13  2.1E-07  1.1E-07  7.4E-01    8    2.1E+000 
+ 14*       -188.7858020393  1.1E-12  1.6E-07  1.1E-07  1.4E+00    8    2.1E+000 
+ 14*       -188.7858020393 -1.0E-12  1.2E-07  1.1E-07  2.5E+00    8    2.1E+000 
+ 15        -188.7858020393  1.3E-12  1.2E-07  7.2E-08  1.1E+00    8    2.1E+000 
+ 15*       -188.7858020393  1.4E-12  8.4E-08  7.2E-08  1.8E+00    8    2.1E+000 
+ 15*       -188.7858020393  1.8E-12  6.0E-08  7.2E-08  2.9E+00    8    2.1E+000 
+ 15*       -188.7858020393  1.8E-12  4.4E-08  7.2E-08  4.6E+00    8    2.1E+000 
+ 15*       -188.7858020393  1.9E-12  3.1E-08  7.2E-08  7.0E+00    8    2.1E+000 
+ 15*       -188.7858020393  1.6E-12  2.2E-08  7.2E-08  1.0E+01    8    2.1E+000 
+ 15*       -188.7858020393  2.0E-12  1.6E-08  7.2E-08  1.6E+01    8    2.1E+000 
+ Skipping trust radius update
+ 15*       -188.7858020393  2.6E-12  1.1E-08  7.2E-08  2.3E+01    8    2.1E+000 
  ------------------------------------------------------------------------------
  SCF converged
- Converged energy                        -188.785802039329   
+ Converged energy                        -188.785802039316   
  ------------------------------------------------------------------------------
- Ehomo [eV]                              -12.698048820736    
- Elumo [eV]                              0.585407606367      
+ Ehomo [eV]                              -12.698047292078    
+ Elumo [eV]                              0.585407699532      
 
  dipole moment (Debye)
         x              y              z       
@@ -301,20 +319,20 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
 
  traceless quadrupole moment (Debye*Angs)
                        x              y              z       
- x                  -9.736E+000    -2.728E+000    -2.957E+000
- y                  -2.728E+000     6.222E+000     2.920E+000
- z                  -2.957E+000     2.920E+000     3.514E+000
+ x                  -7.391E+000    -2.728E+000    -2.957E+000
+ y                  -2.728E+000     1.532E+000     2.920E+000
+ z                  -2.957E+000     2.920E+000     5.859E+000
 
  ----------------------------------------------------------------------------
  Timings (seconds)
- * mean-field hamiltonian     1.4E+001
- * solver (setting up eqns)   1.1E-001
- * solver (energy estimate)   9.7E-004
- * solver (orthogonalization) 4.0E-003
- * solver (rotation matrix X) 4.5E-003
- * solver (exponential of X)  3.3E-002
- * solver (total)             1.5E-001
- * total SCF                  1.4E+001
+ * mean-field hamiltonian     5.8E+001
+ * solver (setting up eqns)   1.3E-001
+ * solver (energy estimate)   1.1E-003
+ * solver (orthogonalization) 6.1E-003
+ * solver (rotation matrix X) 1.5E-001
+ * solver (exponential of X)  3.4E-002
+ * solver (total)             3.2E-001
+ * total SCF                  5.9E+001
  ----------------------------------------------------------------------------
                SCF for Monomer B: H2CO2 + ghost centers H4C2O4               
  ----------------------------------------------------------------------------
@@ -331,7 +349,7 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  shell parameter sets                         23
  spherical AOs                                261
  max angular momentum                         2
- parameter set                                aug-cc-pVDZ
+ parameter set                                aug-cc-pVDZ (basis-sets/cc-repo)
  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 
  SCF guess: superposition of atomic densities
  Starting self-consistent field iterations (spin-restricted singlet)
@@ -342,8 +360,8 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Replicated-data parallel SCF
  ----------------------------
  Processes                               1
- Threads/process                         48
- Allocated 1.6E-002 GiB of scratch space for the KS matrix build
+ Threads/process                         16
+ Allocated 6.2E-003 GiB of scratch space for the KS matrix build
  ----------------------------------------------------------------------------
  Spherical harmonic basis contains 261 vectors
  Linear independence thresh: Eig(S) > 1.0E-006
@@ -352,34 +370,43 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Convergence conditions
  ----------------------
  RhoDiff < 1.0E-006
- OrbGrad < 2.0E-005
+ OrbGrad < 1.0E-007
  Max number of macroiters: 128
  ------------------------------------------------------------------------------
  #           Energy        EDiff    RhoDiff  OrbGrad  OrbShift NStored Time     
  ------------------------------------------------------------------------------
- 0          -48.3790476434                                        0    9.0E-001 
- 1         -173.5920549426           2.2E+03                      0    8.6E-001 
- 2         -184.5549157583 -1.1E+01  5.1E+00  8.7E-01  3.2E+00    1    8.7E-001 
- 3         -188.3501540922 -3.8E+00  5.9E+00  3.9E-01  1.4E+00    2    8.7E-001 
- 4         -188.7529275788 -4.0E-01  2.6E+00  6.8E-02  0.0E+00    3    8.7E-001 
- 5         -188.7810164413 -2.8E-02  6.5E-02  2.7E-02  0.0E+00    4    8.7E-001 
- 6         -188.7849988700 -4.0E-03  4.1E-02  1.1E-02  0.0E+00    5    8.7E-001 
- 7         -188.7858435639 -8.4E-04  2.1E-02  6.4E-03  0.0E+00    6    8.7E-001 
- 8         -188.7859928907 -1.5E-04  6.9E-03  2.1E-03  0.0E+00    7    8.7E-001 
- 9         -188.7860215213 -2.9E-05  2.8E-03  9.3E-04  0.0E+00    8    8.7E-001 
- 10        -188.7860243078 -2.8E-06  7.7E-04  1.8E-04  0.0E+00    8    8.7E-001 
- 11        -188.7860244745 -1.7E-07  2.0E-04  4.7E-05  0.0E+00    8    8.7E-001 
- 12        -188.7860244806 -6.1E-09  5.1E-05  7.9E-06  0.0E+00    8    8.7E-001 
- 13        -188.7860244816 -9.9E-10  1.7E-05  4.6E-06  0.0E+00    8    8.7E-001 
- 14        -188.7860244817 -7.3E-11  4.9E-06  1.1E-06  0.0E+00    8    8.7E-001 
- 15        -188.7860244817 -1.6E-11  2.0E-06  5.2E-07  0.0E+00    8    8.8E-001 
- 16        -188.7860244817 -2.4E-12  9.7E-07  1.8E-07  0.0E+00    8    8.7E-001 
+ 0         -187.8522593423                                        0    2.1E+000 
+ 1         -188.4494705709           5.1E-01                      0    2.1E+000 
+ 2         -188.5152620342 -6.6E-02  4.4E-01  1.1E-01  0.0E+00    1    2.1E+000 
+ 3         -188.4137550509  1.0E-01  5.1E-01  1.3E-01  0.0E+00    2    2.1E+000 
+ 3*        -188.5709113000 -5.6E-02  4.5E-01  1.3E-01  1.0E-01    2    2.1E+000 
+ 4         -188.7831132528 -2.1E-01  2.2E-01  1.3E-01  0.0E+00    3    2.1E+000 
+ 5         -188.7858417200 -2.7E-03  2.8E-02  1.5E-02  0.0E+00    4    2.1E+000 
+ 6         -188.7860127882 -1.7E-04  5.8E-03  1.7E-03  0.0E+00    5    2.1E+000 
+ 7         -188.7860223558 -9.6E-06  1.8E-03  4.7E-04  0.0E+00    6    2.1E+000 
+ 8         -188.7860243421 -2.0E-06  5.3E-04  1.8E-04  0.0E+00    7    2.1E+000 
+ 9         -188.7860244668 -1.2E-07  2.0E-04  5.2E-05  0.0E+00    8    2.1E+000 
+ 10        -188.7860244804 -1.4E-08  5.9E-05  1.9E-05  0.0E+00    8    2.1E+000 
+ 11        -188.7860244816 -1.2E-09  1.8E-05  5.0E-06  0.0E+00    8    2.1E+000 
+ 12        -188.7860244817 -1.3E-10  7.7E-06  1.3E-06  0.0E+00    8    2.1E+000 
+ 13        -188.7860244817 -9.7E-12  1.8E-06  2.7E-07  0.0E+00    8    2.1E+000 
+ 14        -188.7860244817  1.1E-13  4.0E-07  8.2E-08  0.0E+00    8    2.1E+000 
+ 14*       -188.7860244817  3.4E-13  3.0E-07  8.2E-08  3.0E-01    8    2.1E+000 
+ 14*       -188.7860244817  5.7E-14  2.2E-07  8.2E-08  6.9E-01    8    2.1E+000 
+ 14*       -188.7860244817  7.4E-13  1.6E-07  8.2E-08  1.3E+00    8    2.1E+000 
+ 14*       -188.7860244817  1.1E-13  1.2E-07  8.2E-08  2.2E+00    8    2.1E+000 
+ 14*       -188.7860244817  5.7E-13  9.8E-08  8.2E-08  3.5E+00    8    2.1E+000 
+ 14*       -188.7860244817  1.1E-13  7.8E-08  8.2E-08  5.5E+00    8    2.1E+000 
+ 14*       -188.7860244817  5.7E-13  6.0E-08  8.2E-08  8.3E+00    8    2.1E+000 
+ 14*       -188.7860244817  8.0E-13  4.5E-08  8.2E-08  1.2E+01    8    2.1E+000 
+ 14*       -188.7860244817  2.3E-13  3.3E-08  8.2E-08  1.8E+01    8    2.1E+000 
+ 14*       -188.7860244817 -1.1E-13  2.4E-08  8.2E-08  2.7E+01    8    2.1E+000 
  ------------------------------------------------------------------------------
  SCF converged
- Converged energy                        -188.786024481717   
+ Converged energy                        -188.786024481712   
  ------------------------------------------------------------------------------
- Ehomo [eV]                              -12.698359598382    
- Elumo [eV]                              0.752162017369      
+ Ehomo [eV]                              -12.698358840688    
+ Elumo [eV]                              0.752161997414      
 
  dipole moment (Debye)
         x              y              z       
@@ -387,20 +414,20 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
 
  traceless quadrupole moment (Debye*Angs)
                        x              y              z       
- x                  -9.875E+000     2.729E+000     2.955E+000
- y                   2.729E+000     6.533E+000     2.927E+000
- z                   2.955E+000     2.927E+000     3.342E+000
+ x                  -7.376E+000     2.729E+000     2.955E+000
+ y                   2.729E+000     1.534E+000     2.927E+000
+ z                   2.955E+000     2.927E+000     5.842E+000
 
  ----------------------------------------------------------------------------
  Timings (seconds)
- * mean-field hamiltonian     1.5E+001
- * solver (setting up eqns)   1.1E-001
- * solver (energy estimate)   1.0E-003
- * solver (orthogonalization) 4.7E-003
- * solver (rotation matrix X) 4.9E-003
- * solver (exponential of X)  3.7E-002
- * solver (total)             1.6E-001
- * total SCF                  1.5E+001
+ * mean-field hamiltonian     5.4E+001
+ * solver (setting up eqns)   1.2E-001
+ * solver (energy estimate)   1.1E-003
+ * solver (orthogonalization) 5.9E-003
+ * solver (rotation matrix X) 1.3E-001
+ * solver (exponential of X)  3.2E-002
+ * solver (total)             2.9E-001
+ * total SCF                  5.5E+001
  ----------------------------------------------------------------------------
                SCF for Monomer C: H2CO2 + ghost centers H4C2O4               
  ----------------------------------------------------------------------------
@@ -417,7 +444,7 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  shell parameter sets                         23
  spherical AOs                                261
  max angular momentum                         2
- parameter set                                aug-cc-pVDZ
+ parameter set                                aug-cc-pVDZ (basis-sets/cc-repo)
  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 
  SCF guess: superposition of atomic densities
  Starting self-consistent field iterations (spin-restricted singlet)
@@ -428,8 +455,8 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Replicated-data parallel SCF
  ----------------------------
  Processes                               1
- Threads/process                         48
- Allocated 1.6E-002 GiB of scratch space for the KS matrix build
+ Threads/process                         16
+ Allocated 6.2E-003 GiB of scratch space for the KS matrix build
  ----------------------------------------------------------------------------
  Spherical harmonic basis contains 261 vectors
  Linear independence thresh: Eig(S) > 1.0E-006
@@ -438,34 +465,37 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Convergence conditions
  ----------------------
  RhoDiff < 1.0E-006
- OrbGrad < 2.0E-005
+ OrbGrad < 1.0E-007
  Max number of macroiters: 128
  ------------------------------------------------------------------------------
  #           Energy        EDiff    RhoDiff  OrbGrad  OrbShift NStored Time     
  ------------------------------------------------------------------------------
- 0          -60.1031020959                                        0    2.1E+000 
- 1         -174.2672762742           1.9E+03                      0    2.0E+000 
- 2         -184.9867401826 -1.1E+01  5.5E+00  8.1E-01  3.1E+00    1    1.9E+000 
- 3         -188.3391135119 -3.4E+00  5.8E+00  3.8E-01  1.4E+00    2    9.6E-001 
- 4         -188.7559217965 -4.2E-01  2.7E+00  7.8E-02  0.0E+00    3    8.6E-001 
- 5         -188.7802339766 -2.4E-02  7.4E-02  2.3E-02  0.0E+00    4    8.5E-001 
- 6         -188.7839243308 -3.7E-03  4.1E-02  1.1E-02  0.0E+00    5    8.6E-001 
- 7         -188.7854914117 -1.6E-03  2.0E-02  5.5E-03  0.0E+00    6    8.9E-001 
- 8         -188.7856700883 -1.8E-04  9.6E-03  2.5E-03  0.0E+00    7    8.7E-001 
- 9         -188.7856897475 -2.0E-05  2.3E-03  5.6E-04  0.0E+00    8    8.7E-001 
- 10        -188.7856924433 -2.7E-06  9.0E-04  2.5E-04  0.0E+00    8    8.7E-001 
- 11        -188.7856926154 -1.7E-07  1.8E-04  4.8E-05  0.0E+00    8    8.7E-001 
- 12        -188.7856926214 -6.0E-09  4.7E-05  8.2E-06  0.0E+00    8    8.7E-001 
- 13        -188.7856926223 -8.5E-10  1.6E-05  3.9E-06  0.0E+00    8    8.7E-001 
- 14        -188.7856926223 -6.7E-11  5.4E-06  1.1E-06  0.0E+00    8    8.7E-001 
- 15        -188.7856926223 -1.6E-11  2.8E-06  5.6E-07  0.0E+00    8    8.7E-001 
- 16        -188.7856926223 -2.0E-12  8.4E-07  1.7E-07  0.0E+00    8    8.7E-001 
+ 0         -187.8522588989                                        0    2.1E+000 
+ 1         -188.4492475825           5.1E-01                      0    2.1E+000 
+ 2         -188.5149723096 -6.6E-02  4.4E-01  1.2E-01  0.0E+00    1    2.1E+000 
+ 3         -188.4136942950  1.0E-01  5.1E-01  1.1E-01  0.0E+00    2    2.1E+000 
+ 3*        -188.6119498821 -9.7E-02  4.2E-01  1.1E-01  1.4E-01    2    2.1E+000 
+ 4         -188.7835386331 -1.7E-01  1.9E-01  1.0E-01  0.0E+00    3    2.1E+000 
+ 5         -188.7855700772 -2.0E-03  2.3E-02  9.7E-03  0.0E+00    4    2.1E+000 
+ 6         -188.7856795189 -1.1E-04  4.2E-03  1.9E-03  0.0E+00    5    2.1E+000 
+ 7         -188.7856904556 -1.1E-05  1.8E-03  4.3E-04  0.0E+00    6    2.1E+000 
+ 8         -188.7856924776 -2.0E-06  7.0E-04  1.9E-04  0.0E+00    7    2.1E+000 
+ 9         -188.7856926109 -1.3E-07  2.1E-04  5.3E-05  0.0E+00    8    2.1E+000 
+ 10        -188.7856926214 -1.1E-08  5.0E-05  1.4E-05  0.0E+00    8    2.1E+000 
+ 11        -188.7856926223 -8.6E-10  1.9E-05  3.5E-06  0.0E+00    8    2.1E+000 
+ 12        -188.7856926223 -4.7E-11  3.9E-06  8.8E-07  0.0E+00    8    2.1E+000 
+ 13        -188.7856926223 -2.2E-12  1.0E-06  1.7E-07  0.0E+00    8    2.1E+000 
+ 14        -188.7856926223 -8.5E-13  3.2E-07  1.0E-07  0.0E+00    8    2.1E+000 
+ 15        -188.7856926223  5.1E-13  1.1E-07  2.6E-08  0.0E+00    8    2.1E+000 
+ 15*       -188.7856926223  4.0E-13  7.8E-08  2.6E-08  2.7E-01    8    2.1E+000 
+ Skipping trust radius update
+ 15*       -188.7856926223  1.7E-13  5.7E-08  2.6E-08  7.6E-01    8    2.1E+000 
  ------------------------------------------------------------------------------
  SCF converged
- Converged energy                        -188.785692622348   
+ Converged energy                        -188.785692622340   
  ------------------------------------------------------------------------------
- Ehomo [eV]                              -12.698807651318    
- Elumo [eV]                              0.677908882811      
+ Ehomo [eV]                              -12.698813091043    
+ Elumo [eV]                              0.677908915849      
 
  dipole moment (Debye)
         x              y              z       
@@ -473,20 +503,20 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
 
  traceless quadrupole moment (Debye*Angs)
                        x              y              z       
- x                  -9.670E+000    -2.744E+000    -2.950E+000
- y                  -2.744E+000     6.103E+000     2.929E+000
- z                  -2.950E+000     2.929E+000     3.567E+000
+ x                  -7.381E+000    -2.744E+000    -2.950E+000
+ y                  -2.744E+000     1.525E+000     2.929E+000
+ z                  -2.950E+000     2.929E+000     5.856E+000
 
  ----------------------------------------------------------------------------
  Timings (seconds)
- * mean-field hamiltonian     1.8E+001
- * solver (setting up eqns)   1.3E-001
- * solver (energy estimate)   1.4E-003
- * solver (orthogonalization) 5.1E-003
- * solver (rotation matrix X) 8.0E-003
- * solver (exponential of X)  3.9E-002
- * solver (total)             1.8E-001
- * total SCF                  1.8E+001
+ * mean-field hamiltonian     4.0E+001
+ * solver (setting up eqns)   8.3E-002
+ * solver (energy estimate)   6.7E-004
+ * solver (orthogonalization) 3.8E-003
+ * solver (rotation matrix X) 2.8E-002
+ * solver (exponential of X)  2.4E-002
+ * solver (total)             1.4E-001
+ * total SCF                  4.0E+001
  ----------------------------------------------------------------------------
                 SCF for Dimer AB: H4C2O4 + ghost centers H2CO2               
  ----------------------------------------------------------------------------
@@ -503,7 +533,7 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  shell parameter sets                         23
  spherical AOs                                261
  max angular momentum                         2
- parameter set                                aug-cc-pVDZ
+ parameter set                                aug-cc-pVDZ (basis-sets/cc-repo)
  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 
  SCF guess: superposition of atomic densities
  Starting self-consistent field iterations (spin-restricted singlet)
@@ -514,8 +544,8 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Replicated-data parallel SCF
  ----------------------------
  Processes                               1
- Threads/process                         48
- Allocated 1.6E-002 GiB of scratch space for the KS matrix build
+ Threads/process                         16
+ Allocated 6.2E-003 GiB of scratch space for the KS matrix build
  ----------------------------------------------------------------------------
  Spherical harmonic basis contains 261 vectors
  Linear independence thresh: Eig(S) > 1.0E-006
@@ -524,38 +554,40 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Convergence conditions
  ----------------------
  RhoDiff < 1.0E-006
- OrbGrad < 2.0E-005
+ OrbGrad < 1.0E-007
  Max number of macroiters: 128
  ------------------------------------------------------------------------------
  #           Energy        EDiff    RhoDiff  OrbGrad  OrbShift NStored Time     
  ------------------------------------------------------------------------------
- 0         -104.6138583917                                        0    1.6E+000 
- 1         -347.8310037587           2.2E+03                      0    1.6E+000 
- 2         -368.6617107410 -2.1E+01  5.3E+00  7.4E-01  3.2E+00    1    1.6E+000 
- 3         -375.6507279014 -7.0E+00  2.7E+00  4.2E-01  1.9E+00    2    1.6E+000 
- 4         -376.8002018146 -1.1E+00  4.0E+00  1.4E-01  0.0E+00    3    1.6E+000 
- 5         -376.9558410559 -1.6E-01  1.3E+00  1.4E-01  0.0E+00    4    1.6E+000 
- 6         -377.4496522651 -4.9E-01  2.2E+00  2.0E-01  0.0E+00    5    1.6E+000 
- 7         -377.5817615440 -1.3E-01  3.1E-01  4.6E-02  0.0E+00    6    1.6E+000 
- 8         -377.5871745446 -5.4E-03  3.2E-02  8.6E-03  0.0E+00    7    1.6E+000 
- 9         -377.5883944269 -1.2E-03  1.9E-02  4.8E-03  0.0E+00    8    1.7E+000 
- 10        -377.5885652346 -1.7E-04  7.8E-03  1.8E-03  0.0E+00    8    1.6E+000 
- 11        -377.5885870432 -2.2E-05  2.0E-03  4.8E-04  0.0E+00    8    3.3E+000 
- 12        -377.5885913762 -4.3E-06  8.5E-04  2.2E-04  0.0E+00    8    3.2E+000 
- 13        -377.5885918148 -4.4E-07  3.5E-04  1.0E-04  0.0E+00    8    3.3E+000 
- 14        -377.5885918632 -4.8E-08  9.6E-05  1.9E-05  0.0E+00    8    3.3E+000 
- 15        -377.5885918692 -6.0E-09  3.9E-05  9.5E-06  0.0E+00    8    1.6E+000 
- 16        -377.5885918704 -1.2E-09  1.6E-05  5.3E-06  0.0E+00    8    1.6E+000 
- 17        -377.5885918705 -7.9E-11  4.0E-06  8.8E-07  0.0E+00    8    1.6E+000 
- 18        -377.5885918705 -1.4E-11  1.9E-06  5.2E-07  0.0E+00    8    1.6E+000 
- 19        -377.5885918705 -4.4E-12  1.1E-06  2.0E-07  0.0E+00    8    1.6E+000 
- 20        -377.5885918705 -2.3E-13  8.5E-07  1.2E-07  0.0E+00    8    1.6E+000 
+ 0         -375.7743572685                                        0    4.2E+000 
+ 1         -377.0574973803           5.0E-01                      0    4.1E+000 
+ 2         -377.2598935573 -2.0E-01  3.6E-01  1.2E-01  0.0E+00    1    4.1E+000 
+ 3         -377.3102365645 -5.0E-02  3.7E-01  9.3E-02  0.0E+00    2    4.1E+000 
+ 4         -377.5858001159 -2.8E-01  1.9E-01  7.6E-02  0.0E+00    3    4.1E+000 
+ 5         -377.5883314949 -2.5E-03  2.4E-02  9.9E-03  0.0E+00    4    4.1E+000 
+ 6         -377.5885370498 -2.1E-04  6.2E-03  2.3E-03  0.0E+00    5    4.1E+000 
+ 7         -377.5885878051 -5.1E-05  3.4E-03  1.4E-03  0.0E+00    6    4.1E+000 
+ 8         -377.5885910114 -3.2E-06  7.6E-04  2.0E-04  0.0E+00    7    4.1E+000 
+ 9         -377.5885917958 -7.8E-07  3.1E-04  1.6E-04  0.0E+00    8    4.1E+000 
+ 10        -377.5885918656 -7.0E-08  1.3E-04  3.6E-05  0.0E+00    8    4.1E+000 
+ 11        -377.5885918702 -4.6E-09  3.2E-05  7.8E-06  0.0E+00    8    4.1E+000 
+ 12        -377.5885918704 -2.8E-10  6.0E-06  1.4E-06  0.0E+00    8    4.1E+000 
+ 13        -377.5885918705 -3.2E-11  2.7E-06  9.8E-07  0.0E+00    8    4.1E+000 
+ 14        -377.5885918705 -4.5E-12  1.0E-06  3.2E-07  0.0E+00    8    4.1E+000 
+ 15        -377.5885918705 -2.7E-12  3.6E-07  1.1E-07  0.0E+00    8    4.1E+000 
+ 16        -377.5885918705  9.1E-13  1.8E-07  3.7E-08  0.0E+00    8    4.1E+000 
+ 16*       -377.5885918705  2.3E-13  1.5E-07  3.7E-08  2.7E-01    8    4.1E+000 
+ 16*       -377.5885918705  5.7E-13  1.2E-07  3.7E-08  7.4E-01    8    4.1E+000 
+ 16*       -377.5885918705  5.7E-13  8.9E-08  3.7E-08  1.5E+00    8    4.1E+000 
+ 16*       -377.5885918705  4.5E-13  6.7E-08  3.7E-08  2.8E+00    8    4.1E+000 
+ Skipping trust radius update
+ 16*       -377.5885918705  3.4E-13  6.1E-08  3.7E-08  4.6E+00    8    4.1E+000 
  ------------------------------------------------------------------------------
  SCF converged
- Converged energy                        -377.588591870516   
+ Converged energy                        -377.588591870486   
  ------------------------------------------------------------------------------
- Ehomo [eV]                              -12.138065614661    
- Elumo [eV]                              0.659810178662      
+ Ehomo [eV]                              -12.138063926743    
+ Elumo [eV]                              0.659810201431      
 
  dipole moment (Debye)
         x              y              z       
@@ -563,20 +595,20 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
 
  traceless quadrupole moment (Debye*Angs)
                        x              y              z       
- x                  -1.261E+001    -5.751E+000    -8.370E+000
- y                  -5.751E+000     9.619E+000     5.256E+000
- z                  -8.370E+000     5.256E+000     2.995E+000
+ x                  -7.767E+000    -5.751E+000    -8.370E+000
+ y                  -5.751E+000    -7.467E-002     5.256E+000
+ z                  -8.370E+000     5.256E+000     7.842E+000
 
  ----------------------------------------------------------------------------
  Timings (seconds)
- * mean-field hamiltonian     4.0E+001
- * solver (setting up eqns)   1.8E-001
- * solver (energy estimate)   4.9E-003
- * solver (orthogonalization) 6.4E-003
- * solver (rotation matrix X) 1.6E-002
- * solver (exponential of X)  5.0E-002
- * solver (total)             2.6E-001
- * total SCF                  4.0E+001
+ * mean-field hamiltonian     9.0E+001
+ * solver (setting up eqns)   9.3E-002
+ * solver (energy estimate)   1.5E-003
+ * solver (orthogonalization) 4.5E-003
+ * solver (rotation matrix X) 1.2E-001
+ * solver (exponential of X)  2.7E-002
+ * solver (total)             2.5E-001
+ * total SCF                  9.1E+001
  ----------------------------------------------------------------------------
                 SCF for Dimer BC: H4C2O4 + ghost centers H2CO2               
  ----------------------------------------------------------------------------
@@ -593,7 +625,7 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  shell parameter sets                         23
  spherical AOs                                261
  max angular momentum                         2
- parameter set                                aug-cc-pVDZ
+ parameter set                                aug-cc-pVDZ (basis-sets/cc-repo)
  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 
  SCF guess: superposition of atomic densities
  Starting self-consistent field iterations (spin-restricted singlet)
@@ -604,8 +636,8 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Replicated-data parallel SCF
  ----------------------------
  Processes                               1
- Threads/process                         48
- Allocated 1.6E-002 GiB of scratch space for the KS matrix build
+ Threads/process                         16
+ Allocated 6.2E-003 GiB of scratch space for the KS matrix build
  ----------------------------------------------------------------------------
  Spherical harmonic basis contains 261 vectors
  Linear independence thresh: Eig(S) > 1.0E-006
@@ -614,37 +646,34 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Convergence conditions
  ----------------------
  RhoDiff < 1.0E-006
- OrbGrad < 2.0E-005
+ OrbGrad < 1.0E-007
  Max number of macroiters: 128
  ------------------------------------------------------------------------------
  #           Energy        EDiff    RhoDiff  OrbGrad  OrbShift NStored Time     
  ------------------------------------------------------------------------------
- 0         -114.1250710537                                        0    1.6E+000 
- 1         -348.3879931812           2.2E+03                      0    1.6E+000 
- 2         -369.5603586008 -2.1E+01  5.3E+00  9.0E-01  3.1E+00    1    1.6E+000 
- 3         -376.1671040161 -6.6E+00  4.1E+00  4.0E-01  1.6E+00    2    1.6E+000 
- 4         -377.4543273234 -1.3E+00  4.4E+00  1.1E-01  0.0E+00    3    1.6E+000 
- 5         -377.5568453612 -1.0E-01  4.1E-01  3.3E-02  0.0E+00    4    1.6E+000 
- 6         -377.5697604711 -1.3E-02  5.5E-02  1.3E-02  0.0E+00    5    1.6E+000 
- 7         -377.5737834654 -4.0E-03  2.7E-02  6.0E-03  0.0E+00    6    1.6E+000 
- 8         -377.5743203138 -5.4E-04  1.2E-02  3.7E-03  0.0E+00    7    1.6E+000 
- 9         -377.5744213728 -1.0E-04  3.9E-03  1.1E-03  0.0E+00    8    1.6E+000 
- 10        -377.5744304296 -9.1E-06  1.2E-03  3.4E-04  0.0E+00    8    1.6E+000 
- 11        -377.5744318944 -1.5E-06  6.2E-04  1.2E-04  0.0E+00    8    1.6E+000 
- 12        -377.5744321702 -2.8E-07  2.9E-04  6.0E-05  0.0E+00    8    1.6E+000 
- 13        -377.5744322099 -4.0E-08  1.4E-04  2.8E-05  0.0E+00    8    1.6E+000 
- 14        -377.5744322148 -4.9E-09  3.6E-05  8.4E-06  0.0E+00    8    1.6E+000 
- 15        -377.5744322159 -1.1E-09  1.9E-05  3.4E-06  0.0E+00    8    1.6E+000 
- 16        -377.5744322162 -2.9E-10  8.9E-06  1.8E-06  0.0E+00    8    1.6E+000 
- 17        -377.5744322162 -2.9E-11  3.3E-06  6.3E-07  0.0E+00    8    1.6E+000 
- 18        -377.5744322162 -4.5E-12  1.1E-06  2.0E-07  0.0E+00    8    1.6E+000 
- 19        -377.5744322162 -1.1E-12  4.7E-07  1.4E-07  0.0E+00    8    1.6E+000 
+ 0         -375.7250273777                                        0    4.2E+000 
+ 1         -376.9722075515           5.0E-01                      0    4.1E+000 
+ 2         -377.1459825143 -1.7E-01  4.0E-01  1.1E-01  0.0E+00    1    4.1E+000 
+ 3         -377.1289013840  1.7E-02  4.3E-01  1.0E-01  0.0E+00    2    4.1E+000 
+ 3*        -377.3671592591 -2.2E-01  3.6E-01  1.0E-01  1.6E-01    2    4.1E+000 
+ 4         -377.5724680731 -2.1E-01  1.5E-01  7.7E-02  0.0E+00    3    4.1E+000 
+ 5         -377.5743205033 -1.9E-03  1.5E-02  7.3E-03  0.0E+00    4    4.1E+000 
+ 6         -377.5744125123 -9.2E-05  3.4E-03  1.2E-03  0.0E+00    5    4.1E+000 
+ 7         -377.5744299914 -1.7E-05  1.6E-03  4.2E-04  0.0E+00    6    4.1E+000 
+ 8         -377.5744319641 -2.0E-06  6.6E-04  1.7E-04  0.0E+00    7    4.1E+000 
+ 9         -377.5744321394 -1.8E-07  2.6E-04  5.6E-05  0.0E+00    8    4.1E+000 
+ 10        -377.5744322132 -7.4E-08  1.2E-04  2.8E-05  0.0E+00    8    4.1E+000 
+ 11        -377.5744322160 -2.8E-09  2.0E-05  6.0E-06  0.0E+00    8    4.1E+000 
+ 12        -377.5744322162 -2.3E-10  6.5E-06  1.2E-06  0.0E+00    8    4.1E+000 
+ 13        -377.5744322162 -1.7E-11  2.0E-06  6.0E-07  0.0E+00    8    4.1E+000 
+ 14        -377.5744322162 -4.3E-12  7.2E-07  1.9E-07  0.0E+00    8    4.1E+000 
+ 15        -377.5744322162 -3.4E-13  1.9E-07  6.0E-08  0.0E+00    8    4.1E+000 
  ------------------------------------------------------------------------------
  SCF converged
- Converged energy                        -377.574432216234   
+ Converged energy                        -377.574432216222   
  ------------------------------------------------------------------------------
- Ehomo [eV]                              -12.532789794251    
- Elumo [eV]                              0.783977833815      
+ Ehomo [eV]                              -12.532790363746    
+ Elumo [eV]                              0.783977976223      
 
  dipole moment (Debye)
         x              y              z       
@@ -652,20 +681,20 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
 
  traceless quadrupole moment (Debye*Angs)
                        x              y              z       
- x                  -1.241E+001     5.718E+000    -8.478E+000
- y                   5.718E+000     9.439E+000     6.191E+000
- z                  -8.478E+000     6.191E+000     2.969E+000
+ x                  -7.585E+000     5.718E+000    -8.478E+000
+ y                   5.718E+000    -2.065E-001     6.191E+000
+ z                  -8.478E+000     6.191E+000     7.791E+000
 
  ----------------------------------------------------------------------------
  Timings (seconds)
- * mean-field hamiltonian     3.1E+001
- * solver (setting up eqns)   1.3E-001
- * solver (energy estimate)   3.2E-003
- * solver (orthogonalization) 5.4E-003
- * solver (rotation matrix X) 1.0E-002
- * solver (exponential of X)  4.2E-002
- * solver (total)             1.9E-001
- * total SCF                  3.1E+001
+ * mean-field hamiltonian     7.0E+001
+ * solver (setting up eqns)   7.1E-002
+ * solver (energy estimate)   1.1E-003
+ * solver (orthogonalization) 3.1E-003
+ * solver (rotation matrix X) 1.5E-002
+ * solver (exponential of X)  2.2E-002
+ * solver (total)             1.1E-001
+ * total SCF                  7.0E+001
  ----------------------------------------------------------------------------
                 SCF for Dimer AC: H4C2O4 + ghost centers H2CO2               
  ----------------------------------------------------------------------------
@@ -682,7 +711,7 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  shell parameter sets                         23
  spherical AOs                                261
  max angular momentum                         2
- parameter set                                aug-cc-pVDZ
+ parameter set                                aug-cc-pVDZ (basis-sets/cc-repo)
  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 
  SCF guess: superposition of atomic densities
  Starting self-consistent field iterations (spin-restricted singlet)
@@ -693,8 +722,8 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Replicated-data parallel SCF
  ----------------------------
  Processes                               1
- Threads/process                         48
- Allocated 1.6E-002 GiB of scratch space for the KS matrix build
+ Threads/process                         16
+ Allocated 6.2E-003 GiB of scratch space for the KS matrix build
  ----------------------------------------------------------------------------
  Spherical harmonic basis contains 261 vectors
  Linear independence thresh: Eig(S) > 1.0E-006
@@ -703,36 +732,36 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Convergence conditions
  ----------------------
  RhoDiff < 1.0E-006
- OrbGrad < 2.0E-005
+ OrbGrad < 1.0E-007
  Max number of macroiters: 128
  ------------------------------------------------------------------------------
  #           Energy        EDiff    RhoDiff  OrbGrad  OrbShift NStored Time     
  ------------------------------------------------------------------------------
- 0         -120.9451935525                                        0    1.6E+000 
- 1         -348.6264117902           1.9E+03                      0    1.6E+000 
- 2         -369.7934901527 -2.1E+01  5.6E+00  6.1E-01  3.1E+00    1    1.6E+000 
- 3         -376.6978989353 -6.9E+00  6.0E+00  3.5E-01  1.4E+00    2    1.7E+000 
- 4         -377.5045955043 -8.1E-01  2.7E+00  9.2E-02  0.0E+00    3    1.6E+000 
- 5         -377.5584622963 -5.4E-02  6.3E-02  1.9E-02  0.0E+00    4    1.6E+000 
- 6         -377.5658094584 -7.3E-03  3.9E-02  9.0E-03  0.0E+00    5    1.6E+000 
- 7         -377.5670851306 -1.3E-03  2.4E-02  4.6E-03  0.0E+00    6    1.8E+000 
- 8         -377.5674156103 -3.3E-04  8.6E-03  2.8E-03  0.0E+00    7    1.6E+000 
- 9         -377.5674620435 -4.6E-05  3.6E-03  8.4E-04  0.0E+00    8    1.6E+000 
- 10        -377.5674677931 -5.7E-06  9.8E-04  1.9E-04  0.0E+00    8    1.6E+000 
- 11        -377.5674682765 -4.8E-07  3.2E-04  5.8E-05  0.0E+00    8    1.6E+000 
- 12        -377.5674683153 -3.9E-08  1.0E-04  1.8E-05  0.0E+00    8    1.6E+000 
- 13        -377.5674683260 -1.1E-08  4.4E-05  1.1E-05  0.0E+00    8    1.6E+000 
- 14        -377.5674683280 -2.0E-09  3.3E-05  4.3E-06  0.0E+00    8    1.6E+000 
- 15        -377.5674683285 -4.2E-10  1.2E-05  2.3E-06  0.0E+00    8    1.6E+000 
- 16        -377.5674683286 -8.7E-11  6.6E-06  9.4E-07  0.0E+00    8    1.6E+000 
- 17        -377.5674683286 -6.4E-12  1.0E-06  2.5E-07  0.0E+00    8    1.6E+000 
- 18        -377.5674683286 -2.5E-12  5.7E-07  1.5E-07  0.0E+00    8    1.6E+000 
+ 0         -375.6835852417                                        0    4.2E+000 
+ 1         -376.8369047797           5.1E-01                      0    4.1E+000 
+ 2         -376.9228639755 -8.6E-02  4.8E-01  1.5E-01  0.0E+00    1    4.1E+000 
+ 3         -376.5978054497  3.3E-01  5.9E-01  1.2E-01  3.2E-02    2    4.1E+000 
+ 3*        -377.1350148522 -2.1E-01  4.8E-01  1.2E-01  1.7E-01    2    4.1E+000 
+ 4         -377.5606423938 -4.3E-01  2.3E-01  1.1E-01  0.0E+00    3    4.1E+000 
+ 5         -377.5670688023 -6.4E-03  3.6E-02  1.6E-02  0.0E+00    4    4.1E+000 
+ 6         -377.5673957659 -3.3E-04  7.4E-03  2.2E-03  0.0E+00    5    4.1E+000 
+ 7         -377.5674564603 -6.1E-05  3.8E-03  1.1E-03  0.0E+00    6    4.1E+000 
+ 8         -377.5674666273 -1.0E-05  1.4E-03  4.7E-04  0.0E+00    7    4.1E+000 
+ 9         -377.5674680883 -1.5E-06  5.2E-04  1.1E-04  0.0E+00    8    4.1E+000 
+ 10        -377.5674683147 -2.3E-07  1.9E-04  4.6E-05  0.0E+00    8    4.1E+000 
+ 11        -377.5674683272 -1.2E-08  4.4E-05  9.3E-06  0.0E+00    8    4.1E+000 
+ 12        -377.5674683284 -1.2E-09  1.4E-05  3.5E-06  0.0E+00    8    4.1E+000 
+ 13        -377.5674683285 -1.4E-10  5.6E-06  1.5E-06  0.0E+00    8    4.1E+000 
+ 14        -377.5674683285 -2.1E-11  1.6E-06  4.6E-07  0.0E+00    8    4.1E+000 
+ 15        -377.5674683285 -2.6E-12  1.1E-06  1.4E-07  0.0E+00    8    4.1E+000 
+ 16        -377.5674683285  4.5E-13  7.1E-07  9.9E-08  0.0E+00    8    4.1E+000 
+ 16*       -377.5674683285 -2.2E-12  5.1E-07  9.9E-08  2.0E-01    8    4.1E+000 
  ------------------------------------------------------------------------------
  SCF converged
- Converged energy                        -377.567468328560   
+ Converged energy                        -377.567468328532   
  ------------------------------------------------------------------------------
- Ehomo [eV]                              -12.618237403214    
- Elumo [eV]                              0.610056778203      
+ Ehomo [eV]                              -12.618236257024    
+ Elumo [eV]                              0.610056998379      
 
  dipole moment (Debye)
         x              y              z       
@@ -740,20 +769,20 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
 
  traceless quadrupole moment (Debye*Angs)
                        x              y              z       
- x                  -1.917E+001    -5.197E+000    -5.795E+000
- y                  -5.197E+000     1.225E+001     5.570E+000
- z                  -5.795E+000     5.570E+000     6.916E+000
+ x                  -1.453E+001    -5.197E+000    -5.795E+000
+ y                  -5.197E+000     2.978E+000     5.570E+000
+ z                  -5.795E+000     5.570E+000     1.155E+001
 
  ----------------------------------------------------------------------------
  Timings (seconds)
- * mean-field hamiltonian     3.0E+001
- * solver (setting up eqns)   1.3E-001
- * solver (energy estimate)   3.0E-003
- * solver (orthogonalization) 5.2E-003
- * solver (rotation matrix X) 1.1E-002
- * solver (exponential of X)  4.0E-002
- * solver (total)             2.0E-001
- * total SCF                  3.0E+001
+ * mean-field hamiltonian     7.8E+001
+ * solver (setting up eqns)   7.9E-002
+ * solver (energy estimate)   1.3E-003
+ * solver (orthogonalization) 3.8E-003
+ * solver (rotation matrix X) 3.2E-002
+ * solver (exponential of X)  2.6E-002
+ * solver (total)             1.4E-001
+ * total SCF                  7.9E+001
 
  HF energy and orbitals will be recomputed using accurate integrals
  Corrected mean-field energy components:
@@ -778,14 +807,14 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
 
  traceless quadrupole moment (Debye*Angs)
                        x              y              z       
- x                  -1.899E+001    -1.584E+000    -1.492E+001
- y                  -1.584E+000     1.270E+001     7.101E+000
- z                  -1.492E+001     7.101E+000     6.291E+000
+ x                  -1.182E+001    -1.584E+000    -1.492E+001
+ y                  -1.584E+000    -1.636E+000     7.101E+000
+ z                  -1.492E+001     7.101E+000     1.346E+001
 
  Single-point energies (a.u.)
  Hartree-Fock                                      -5.663739598E+002   
- linear correction                                 -6.525442416E-013   
- quadratic correction                              2.095865513E-013    
+ linear correction                                 -1.013909578E-012   
+ quadratic correction                              9.806057109E-015    
  total mean field                                  -5.663739598E+002   
           HF refinement for Monomer A: H2CO2 + ghost centers H4C2O4          
 
@@ -795,14 +824,14 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
 
  traceless quadrupole moment (Debye*Angs)
                        x              y              z       
- x                  -9.736E+000    -2.728E+000    -2.957E+000
- y                  -2.728E+000     6.222E+000     2.920E+000
- z                  -2.957E+000     2.920E+000     3.514E+000
+ x                  -7.391E+000    -2.728E+000    -2.957E+000
+ y                  -2.728E+000     1.532E+000     2.920E+000
+ z                  -2.957E+000     2.920E+000     5.859E+000
 
  Single-point energies (a.u.)
  Hartree-Fock                                      -1.887858019E+002   
- linear correction                                 -2.855158317E-013   
- quadratic correction                              -1.024648746E-013   
+ linear correction                                 -2.992270877E-013   
+ quadratic correction                              -3.226706462E-014   
  total mean field                                  -1.887858019E+002   
           HF refinement for Monomer B: H2CO2 + ghost centers H4C2O4          
 
@@ -812,14 +841,14 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
 
  traceless quadrupole moment (Debye*Angs)
                        x              y              z       
- x                  -9.875E+000     2.729E+000     2.955E+000
- y                   2.729E+000     6.533E+000     2.927E+000
- z                   2.955E+000     2.927E+000     3.342E+000
+ x                  -7.376E+000     2.729E+000     2.955E+000
+ y                   2.729E+000     1.534E+000     2.927E+000
+ z                   2.955E+000     2.927E+000     5.842E+000
 
  Single-point energies (a.u.)
  Hartree-Fock                                      -1.887860241E+002   
- linear correction                                 -2.787971521E-013   
- quadratic correction                              -3.540613925E-014   
+ linear correction                                 -2.901340277E-013   
+ quadratic correction                              2.323947960E-014    
  total mean field                                  -1.887860241E+002   
           HF refinement for Monomer C: H2CO2 + ghost centers H4C2O4          
 
@@ -829,14 +858,14 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
 
  traceless quadrupole moment (Debye*Angs)
                        x              y              z       
- x                  -9.670E+000    -2.744E+000    -2.950E+000
- y                  -2.744E+000     6.103E+000     2.929E+000
- z                  -2.950E+000     2.929E+000     3.567E+000
+ x                  -7.381E+000    -2.744E+000    -2.950E+000
+ y                  -2.744E+000     1.525E+000     2.929E+000
+ z                  -2.950E+000     2.929E+000     5.856E+000
 
  Single-point energies (a.u.)
  Hartree-Fock                                      -1.887856925E+002   
- linear correction                                 -2.416836400E-013   
- quadratic correction                              5.421354193E-014    
+ linear correction                                 -3.389208399E-013   
+ quadratic correction                              -1.557321920E-014   
  total mean field                                  -1.887856925E+002   
            HF refinement for Dimer AB: H4C2O4 + ghost centers H2CO2          
 
@@ -846,31 +875,31 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
 
  traceless quadrupole moment (Debye*Angs)
                        x              y              z       
- x                  -1.261E+001    -5.751E+000    -8.370E+000
- y                  -5.751E+000     9.619E+000     5.256E+000
- z                  -8.370E+000     5.256E+000     2.995E+000
+ x                  -7.767E+000    -5.751E+000    -8.370E+000
+ y                  -5.751E+000    -7.467E-002     5.256E+000
+ z                  -8.370E+000     5.256E+000     7.842E+000
 
  Single-point energies (a.u.)
  Hartree-Fock                                      -3.775885914E+002   
- linear correction                                 -2.882494932E-013   
- quadratic correction                              6.894060805E-014    
+ linear correction                                 -8.704441774E-013   
+ quadratic correction                              -3.468274821E-014   
  total mean field                                  -3.775885914E+002   
            HF refinement for Dimer BC: H4C2O4 + ghost centers H2CO2          
 
  dipole moment (Debye)
         x              y              z       
-     -3.291E-002    -1.198E+000    -9.419E-001
+     -3.290E-002    -1.198E+000    -9.419E-001
 
  traceless quadrupole moment (Debye*Angs)
                        x              y              z       
- x                  -1.241E+001     5.718E+000    -8.478E+000
- y                   5.718E+000     9.439E+000     6.191E+000
- z                  -8.478E+000     6.191E+000     2.969E+000
+ x                  -7.585E+000     5.718E+000    -8.478E+000
+ y                   5.718E+000    -2.065E-001     6.191E+000
+ z                  -8.478E+000     6.191E+000     7.791E+000
 
  Single-point energies (a.u.)
  Hartree-Fock                                      -3.775744318E+002   
- linear correction                                 -3.242538298E-013   
- quadratic correction                              -1.216083475E-014   
+ linear correction                                 -4.057106704E-013   
+ quadratic correction                              -1.727364032E-014   
  total mean field                                  -3.775744318E+002   
            HF refinement for Dimer AC: H4C2O4 + ghost centers H2CO2          
 
@@ -880,16 +909,24 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
 
  traceless quadrupole moment (Debye*Angs)
                        x              y              z       
- x                  -1.917E+001    -5.197E+000    -5.795E+000
- y                  -5.197E+000     1.225E+001     5.570E+000
- z                  -5.795E+000     5.570E+000     6.916E+000
+ x                  -1.453E+001    -5.197E+000    -5.795E+000
+ y                  -5.197E+000     2.978E+000     5.570E+000
+ z                  -5.795E+000     5.570E+000     1.155E+001
 
  Single-point energies (a.u.)
  Hartree-Fock                                      -3.775674680E+002   
- linear correction                                 -1.023720217E-012   
- quadratic correction                              2.573504300E-014    
+ linear correction                                 -9.614813288E-013   
+ quadratic correction                              -4.717720362E-014   
  total mean field                                  -3.775674680E+002   
- Mean-field calculation completed in 5.3E+000 seconds
+ Mean-field calculation completed in 1.1E+001 seconds
+ Frozen orbitals: energies below -3.000E+000 a.u.
+ Frozen core orbitals in H6C3O6: 9
+ Frozen core orbitals in Monomer A: H2CO2 + ghost centers H4C2O4: 3
+ Frozen core orbitals in Monomer B: H2CO2 + ghost centers H4C2O4: 3
+ Frozen core orbitals in Monomer C: H2CO2 + ghost centers H4C2O4: 3
+ Frozen core orbitals in Dimer AB: H4C2O4 + ghost centers H2CO2: 6
+ Frozen core orbitals in Dimer BC: H4C2O4 + ghost centers H2CO2: 6
+ Frozen core orbitals in Dimer AC: H4C2O4 + ghost centers H2CO2: 6
  ----------------------------------------------------------------------------
                                 RPA for H6C3O6                               
  ----------------------------------------------------------------------------
@@ -899,7 +936,6 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Orbital basis for the RPA+MBPT3 calculation
  -------------------------------------------
  Atomic orbitals: 261 spherical
- Threshold for inert core orbitals (a.u.): -3.000E+000
  Occupied orbitals: 36
  Discarded 9 core orbitals
  Active occupied orbitals: 27
@@ -959,23 +995,23 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  --------------------------------------------
        5.0E-002            8.0813E+000       
        1.0E-001            2.0261E+000       
-       1.5E-001            4.9358E-001       
+       1.5E-001            4.9357E-001       
        2.0E-001            1.1886E-001       
        2.5E-001            2.7193E-002       
        3.0E-001            7.0330E-003       
        3.5E-001            2.2543E-003       
-       4.0E-001            8.6194E-004       
-       4.5E-001            3.6068E-004       
-       5.0E-001            1.6316E-004       
+       4.0E-001            8.6192E-004       
+       4.5E-001            3.6066E-004       
+       5.0E-001            1.6315E-004       
        5.5E-001            7.8059E-005       
-       6.0E-001            3.8280E-005       
+       6.0E-001            3.8282E-005       
        6.5E-001            1.8798E-005       
-       7.0E-001            8.9556E-006       
-       7.5E-001            4.0964E-006       
-       8.0E-001            1.7461E-006       
-       8.5E-001            6.7352E-007       
-       9.0E-001            2.1982E-007       
-       9.5E-001            4.6886E-008       
+       7.0E-001            8.9543E-006       
+       7.5E-001            4.0963E-006       
+       8.0E-001            1.7459E-006       
+       8.5E-001            6.7349E-007       
+       9.0E-001            2.1991E-007       
+       9.5E-001            4.7003E-008       
 
  Dimension of the effective dielectric matrix: 1656
  NVecsPiU/NCholesky = 6.9E-001
@@ -987,18 +1023,18 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  -------------------------------------------------------
  #    Freq      Weight    E(Freq)             
  -------------------------------------------------------
- 1    1.9E-002  4.8E-002  -7.627949E+000      
- 2    1.0E-001  1.2E-001  -7.541381E+000      
- 3    2.7E-001  2.2E-001  -7.061309E+000      
- 4    5.6E-001  3.7E-001  -5.762583E+000      
- 5    1.0E+000  6.3E-001  -3.730663E+000      
- 6    1.9E+000  1.1E+000  -1.739909E+000      
- 7    3.6E+000  2.4E+000  -5.006494E-001      
- 8    7.4E+000  6.0E+000  -6.412927E-002      
- 9    1.9E+001  2.3E+001  -1.931025E-003      
- 10   1.1E+002  2.8E+002  -2.319619E-006      
+ 1    1.9E-002  4.8E-002  -7.627941E+000      
+ 2    1.0E-001  1.2E-001  -7.541373E+000      
+ 3    2.7E-001  2.2E-001  -7.061302E+000      
+ 4    5.6E-001  3.7E-001  -5.762578E+000      
+ 5    1.0E+000  6.3E-001  -3.730660E+000      
+ 6    1.9E+000  1.1E+000  -1.739907E+000      
+ 7    3.6E+000  2.4E+000  -5.006490E-001      
+ 8    7.4E+000  6.0E+000  -6.412922E-002      
+ 9    1.9E+001  2.3E+001  -1.931024E-003      
+ 10   1.1E+002  2.8E+002  -2.319617E-006      
 
- RPA correlation energy (a.u.): -1.73631288E+000
+ RPA correlation energy (a.u.): -1.73631126E+000
  Direct-ring T2 amplitudes
  cutoff for linear dependencies     1.0E-010
  cutoff for eigenvalues             -1.0E+000
@@ -1014,10 +1050,14 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
                    Particle-Hole Corrections to Direct RPA                   
  ----------------------------------------------------------------------------
 
- Energy terms: EcSOSEX, Ec2b, Ec2c, Ec2d, Ec2g, Ec2h, Ec2i, Ec2j
- Definitions: Table 2 of Ref. 1
+ EcPH = EcSOSEX + Ec2b + Ec2d + Ec2g + Ec2h + 2 Ec2i
+ Definitions: Eq. 13 and Table 1 in Ref. 1
 
- 1. D. Cieśliński, A. M. Tucholska, and M. Modrzejewski
+ 1. K. Syty, G. Czekało, K. N. Pham, and M. Modrzejewski
+    J. Chem. Theory Comput. 21, 5533 (2025);
+    doi: 10.1021/acs.jctc.5c00428
+
+ 2. D. Cieśliński, A. M. Tucholska, and M. Modrzejewski
     J. Chem. Theory Comput. 19, 6619 (2023);
     doi: 10.1021/acs.jctc.3c00496
 
@@ -1031,8 +1071,8 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Convergence threshold: Max(ij)|dF/dKij| < 1.0E-005
  Max number of iters: 300
  Localization not converged
- Objective function (initial Cholesky localization): 6.2E+001
- Objective function (minimum):                       4.7E+001
+ Objective function (initial Cholesky localization): 6.7E+001
+ Objective function (minimum):                       5.3E+001
  RandomizedSVD will use conventional full-rank SVD
 
  Pair-natural orbitals cutoff 1.0E-007
@@ -1043,47 +1083,47 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  AverageNVirtPNO/NVirt        7.1E-001
  Vabij integrals cutoff       0.0E+000
 
-  10% completed (1.7E+000 s)
-  20% completed (1.7E+000 s)
-  30% completed (1.7E+000 s)
-  40% completed (1.7E+000 s)
-  50% completed (1.6E+000 s)
-  60% completed (1.8E+000 s)
-  70% completed (1.8E+000 s)
-  80% completed (1.8E+000 s)
-  90% completed (1.8E+000 s)
- 100% completed (1.7E+000 s)
+  10% completed (1.3E+000 s)
+  20% completed (1.3E+000 s)
+  30% completed (1.4E+000 s)
+  40% completed (1.3E+000 s)
+  50% completed (1.4E+000 s)
+  60% completed (1.3E+000 s)
+  70% completed (1.3E+000 s)
+  80% completed (1.3E+000 s)
+  90% completed (1.3E+000 s)
+ 100% completed (1.5E+000 s)
 
  Calculation of particle-hole corrections completed
  Skipped 0/378 blocks of Vabij integrals
  Timings in seconds:
- Total time           2.1E+001
+ Total time           1.6E+001
  Orbital localization 1.2E-001
- Schwarz inequality   1.1E-002
- SVD                  3.1E+000
- SOSEX                2.3E+000
- Gabij, Gaibj         1.0E+001
- Tr(VGabij)           7.6E-001
- Tr(VGaibj)           7.6E-001
+ Schwarz inequality   1.3E-002
+ SVD                  2.7E+000
+ SOSEX                1.9E+000
+ Gabij, Gaibj         6.8E+000
+ Tr(VGabij)           7.5E-001
+ Tr(VGaibj)           6.2E-001
  ZXX                  1.5E+000
- ZYX                  3.9E-001
- Energy terms         1.7E+001
+ ZYX                  5.6E-001
+ Energy terms         1.3E+001
 
 
- Total time                                        3.1E+001
- RPA                                               7.8E-001
- T2 amplitudes                                     9.4E+000
- beyond-RPA corrections                            2.1E+001
+ Total time                                        3.0E+001
+ RPA                                               8.3E-001
+ T2 amplitudes                                     1.3E+001
+ beyond-RPA corrections                            1.6E+001
 
  Single-Point Energies (a.u.)
  ----------------------------
  mean field                                  -5.66373960E+002
- 1-RDM linear                                -6.52544242E-013
- 1-RDM quadratic                              2.09586551E-013
- direct ring                                 -1.73631288E+000
- cumulant 1b/SOSEX                            5.90281002E-001
- cumulant 2g/MBPT3                           -6.83497330E-001
- total energy                                -5.68203489E+002
+ 1-RDM linear                                -1.01390958E-012
+ 1-RDM quadratic                              9.80605711E-015
+ direct ring                                 -1.73631126E+000
+ SOSEX                                        5.90280543E-001
+ 3rd order ph                                -6.83496985E-001
+ total energy                                -5.68203487E+002
 
  ----------------------------------------------------------------------------
                RPA for Monomer A: H2CO2 + ghost centers H4C2O4               
@@ -1094,7 +1134,6 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Orbital basis for the RPA+MBPT3 calculation
  -------------------------------------------
  Atomic orbitals: 261 spherical
- Threshold for inert core orbitals (a.u.): -3.000E+000
  Occupied orbitals: 12
  Discarded 3 core orbitals
  Active occupied orbitals: 9
@@ -1105,18 +1144,18 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  -------------------------------------------------------
  #    Freq      Weight    E(Freq)             
  -------------------------------------------------------
- 1    1.9E-002  4.8E-002  -2.557577E+000      
- 2    1.0E-001  1.2E-001  -2.527673E+000      
- 3    2.7E-001  2.2E-001  -2.362553E+000      
- 4    5.6E-001  3.7E-001  -1.920805E+000      
- 5    1.0E+000  6.3E-001  -1.239057E+000      
- 6    1.9E+000  1.1E+000  -5.768383E-001      
- 7    3.6E+000  2.4E+000  -1.658768E-001      
- 8    7.4E+000  6.0E+000  -2.125635E-002      
- 9    1.9E+001  2.3E+001  -6.406758E-004      
- 10   1.1E+002  2.8E+002  -7.698662E-007      
+ 1    1.9E-002  4.8E-002  -2.557574E+000      
+ 2    1.0E-001  1.2E-001  -2.527669E+000      
+ 3    2.7E-001  2.2E-001  -2.362549E+000      
+ 4    5.6E-001  3.7E-001  -1.920803E+000      
+ 5    1.0E+000  6.3E-001  -1.239055E+000      
+ 6    1.9E+000  1.1E+000  -5.768375E-001      
+ 7    3.6E+000  2.4E+000  -1.658764E-001      
+ 8    7.4E+000  6.0E+000  -2.125629E-002      
+ 9    1.9E+001  2.3E+001  -6.406737E-004      
+ 10   1.1E+002  2.8E+002  -7.698636E-007      
 
- RPA correlation energy (a.u.): -5.77927532E-001
+ RPA correlation energy (a.u.): -5.77926675E-001
  Direct-ring T2 amplitudes
  cutoff for linear dependencies     1.0E-010
  cutoff for eigenvalues             1.0E-006
@@ -1137,26 +1176,23 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Virtual natural orbitals: 213
 
 
- Total time                                        7.0E+000
- RPA                                               5.7E-001
- T2 amplitudes                                     6.4E+000
- natural orbitals                                  2.4E-002
+ Total time                                        8.4E+000
+ RPA                                               4.7E-001
+ T2 amplitudes                                     7.9E+000
+ natural orbitals                                  1.6E-002
 
  Single-Point Energies (a.u.)
  ----------------------------
  mean field                                  -1.88785802E+002
- 1-RDM linear                                -2.85515832E-013
- 1-RDM quadratic                             -1.02464875E-013
- direct ring                                 -5.77927532E-001
- cumulant 1b/SOSEX                            0.00000000E+000
- cumulant 2g/MBPT3                            0.00000000E+000
+ 1-RDM linear                                -2.99227088E-013
+ 1-RDM quadratic                             -3.22670646E-014
+ direct ring                                 -5.77926675E-001
  total energy                                -1.89363729E+002
 
 
  Orbital basis for the RPA+MBPT3 calculation
  -------------------------------------------
  Atomic orbitals: 261 spherical
- Threshold for inert core orbitals (a.u.): -3.000E+000
  Occupied orbitals: 12
  Discarded 3 core orbitals
  Active occupied orbitals: 9
@@ -1167,18 +1203,18 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  -------------------------------------------------------
  #    Freq      Weight    E(Freq)             
  -------------------------------------------------------
- 1    1.9E-002  4.8E-002  -2.557577E+000      
- 2    1.0E-001  1.2E-001  -2.527672E+000      
- 3    2.7E-001  2.2E-001  -2.362553E+000      
- 4    5.6E-001  3.7E-001  -1.920805E+000      
- 5    1.0E+000  6.3E-001  -1.239057E+000      
- 6    1.9E+000  1.1E+000  -5.768383E-001      
- 7    3.6E+000  2.4E+000  -1.658767E-001      
- 8    7.4E+000  6.0E+000  -2.125636E-002      
- 9    1.9E+001  2.3E+001  -6.406729E-004      
- 10   1.1E+002  2.8E+002  -7.698474E-007      
+ 1    1.9E-002  4.8E-002  -2.557573E+000      
+ 2    1.0E-001  1.2E-001  -2.527669E+000      
+ 3    2.7E-001  2.2E-001  -2.362549E+000      
+ 4    5.6E-001  3.7E-001  -1.920803E+000      
+ 5    1.0E+000  6.3E-001  -1.239055E+000      
+ 6    1.9E+000  1.1E+000  -5.768375E-001      
+ 7    3.6E+000  2.4E+000  -1.658764E-001      
+ 8    7.4E+000  6.0E+000  -2.125630E-002      
+ 9    1.9E+001  2.3E+001  -6.406708E-004      
+ 10   1.1E+002  2.8E+002  -7.698448E-007      
 
- RPA correlation energy (a.u.): -5.77927532E-001
+ RPA correlation energy (a.u.): -5.77926675E-001
  Direct-ring T2 amplitudes
  cutoff for linear dependencies     1.0E-010
  cutoff for eigenvalues             1.0E-006
@@ -1186,7 +1222,7 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Removing small eigenvalues of T2
  remove mu if Abs(a(mu)) <= supersystem threshold = 1.000E-006
  Removed 43% of eigenvectors
- Full set of eigenvecs:    1022
+ Full set of eigenvecs:    1021
  Reduced set of eigenvecs: 587
  NVecsT2/(NOcc+NVirt)     2.6E+000
 
@@ -1194,10 +1230,14 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
                    Particle-Hole Corrections to Direct RPA                   
  ----------------------------------------------------------------------------
 
- Energy terms: EcSOSEX, Ec2b, Ec2c, Ec2d, Ec2g, Ec2h, Ec2i, Ec2j
- Definitions: Table 2 of Ref. 1
+ EcPH = EcSOSEX + Ec2b + Ec2d + Ec2g + Ec2h + 2 Ec2i
+ Definitions: Eq. 13 and Table 1 in Ref. 1
 
- 1. D. Cieśliński, A. M. Tucholska, and M. Modrzejewski
+ 1. K. Syty, G. Czekało, K. N. Pham, and M. Modrzejewski
+    J. Chem. Theory Comput. 21, 5533 (2025);
+    doi: 10.1021/acs.jctc.5c00428
+
+ 2. D. Cieśliński, A. M. Tucholska, and M. Modrzejewski
     J. Chem. Theory Comput. 19, 6619 (2023);
     doi: 10.1021/acs.jctc.3c00496
 
@@ -1210,9 +1250,9 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Localized occupied orbitals: Boys
  Convergence threshold: Max(ij)|dF/dKij| < 1.0E-005
  Max number of iters: 300
- Localization converged in 254 iterations
- Objective function (initial Cholesky localization): 2.1E+001
- Objective function (minimum):                       1.6E+001
+ Localization converged in 264 iterations
+ Objective function (initial Cholesky localization): 2.2E+001
+ Objective function (minimum):                       1.8E+001
  RandomizedSVD will use conventional full-rank SVD
 
  Pair-natural orbitals cutoff 1.0E-007
@@ -1223,47 +1263,47 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  AverageNVirtPNO/NVirt        6.9E-001
  Vabij integrals cutoff       0.0E+000
 
-  10% completed (1.3E-001 s)
-  20% completed (9.3E-002 s)
-  30% completed (1.2E-001 s)
-  40% completed (1.0E-001 s)
-  50% completed (1.2E-001 s)
-  60% completed (1.0E-001 s)
-  70% completed (1.3E-001 s)
-  80% completed (1.0E-001 s)
-  90% completed (1.3E-001 s)
- 100% completed (1.1E-001 s)
+  10% completed (1.1E-001 s)
+  20% completed (6.8E-002 s)
+  30% completed (1.0E-001 s)
+  40% completed (8.3E-002 s)
+  50% completed (8.7E-002 s)
+  60% completed (8.5E-002 s)
+  70% completed (1.0E-001 s)
+  80% completed (8.5E-002 s)
+  90% completed (1.0E-001 s)
+ 100% completed (9.9E-002 s)
 
  Calculation of particle-hole corrections completed
  Skipped 0/45 blocks of Vabij integrals
  Timings in seconds:
- Total time           1.5E+000
- Orbital localization 2.5E-002
- Schwarz inequality   9.8E-003
- SVD                  3.1E-001
- SOSEX                2.6E-001
- Gabij, Gaibj         3.6E-001
- Tr(VGabij)           9.1E-002
- Tr(VGaibj)           8.5E-002
+ Total time           1.2E+000
+ Orbital localization 2.2E-002
+ Schwarz inequality   1.2E-002
+ SVD                  2.5E-001
+ SOSEX                1.8E-001
+ Gabij, Gaibj         2.4E-001
+ Tr(VGabij)           6.9E-002
+ Tr(VGaibj)           6.2E-002
  ZXX                  1.7E-001
- ZYX                  1.1E-001
- Energy terms         1.1E+000
+ ZYX                  1.5E-001
+ Energy terms         9.2E-001
 
 
- Total time                                        8.3E+000
- RPA                                               5.4E-001
- T2 amplitudes                                     6.3E+000
- beyond-RPA corrections                            1.5E+000
+ Total time                                        8.9E+000
+ RPA                                               4.4E-001
+ T2 amplitudes                                     7.2E+000
+ beyond-RPA corrections                            1.2E+000
 
  Single-Point Energies (a.u.)
  ----------------------------
  mean field                                  -1.88785802E+002
- 1-RDM linear                                -2.85515832E-013
- 1-RDM quadratic                             -1.02464875E-013
- direct ring                                 -5.77927532E-001
- cumulant 1b/SOSEX                            1.97707541E-001
- cumulant 2g/MBPT3                           -2.28462023E-001
- total energy                                -1.89394484E+002
+ 1-RDM linear                                -2.99227088E-013
+ 1-RDM quadratic                             -3.22670646E-014
+ direct ring                                 -5.77926675E-001
+ SOSEX                                        1.97707261E-001
+ 3rd order ph                                -2.28461875E-001
+ total energy                                -1.89394483E+002
 
  ----------------------------------------------------------------------------
                RPA for Monomer B: H2CO2 + ghost centers H4C2O4               
@@ -1274,7 +1314,6 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Orbital basis for the RPA+MBPT3 calculation
  -------------------------------------------
  Atomic orbitals: 261 spherical
- Threshold for inert core orbitals (a.u.): -3.000E+000
  Occupied orbitals: 12
  Discarded 3 core orbitals
  Active occupied orbitals: 9
@@ -1285,18 +1324,18 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  -------------------------------------------------------
  #    Freq      Weight    E(Freq)             
  -------------------------------------------------------
- 1    1.9E-002  4.8E-002  -2.559431E+000      
- 2    1.0E-001  1.2E-001  -2.529506E+000      
- 3    2.7E-001  2.2E-001  -2.364281E+000      
- 4    5.6E-001  3.7E-001  -1.922299E+000      
- 5    1.0E+000  6.3E-001  -1.240253E+000      
+ 1    1.9E-002  4.8E-002  -2.559429E+000      
+ 2    1.0E-001  1.2E-001  -2.529504E+000      
+ 3    2.7E-001  2.2E-001  -2.364279E+000      
+ 4    5.6E-001  3.7E-001  -1.922298E+000      
+ 5    1.0E+000  6.3E-001  -1.240252E+000      
  6    1.9E+000  1.1E+000  -5.776698E-001      
- 7    3.6E+000  2.4E+000  -1.663089E-001      
- 8    7.4E+000  6.0E+000  -2.133904E-002      
- 9    1.9E+001  2.3E+001  -6.435896E-004      
- 10   1.1E+002  2.8E+002  -7.734798E-007      
+ 7    3.6E+000  2.4E+000  -1.663091E-001      
+ 8    7.4E+000  6.0E+000  -2.133909E-002      
+ 9    1.9E+001  2.3E+001  -6.435914E-004      
+ 10   1.1E+002  2.8E+002  -7.734820E-007      
 
- RPA correlation energy (a.u.): -5.78649041E-001
+ RPA correlation energy (a.u.): -5.78648855E-001
  Direct-ring T2 amplitudes
  cutoff for linear dependencies     1.0E-010
  cutoff for eigenvalues             1.0E-006
@@ -1317,26 +1356,23 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Virtual natural orbitals: 215
 
 
- Total time                                        7.0E+000
- RPA                                               5.6E-001
- T2 amplitudes                                     6.4E+000
- natural orbitals                                  2.2E-002
+ Total time                                        7.9E+000
+ RPA                                               4.4E-001
+ T2 amplitudes                                     7.5E+000
+ natural orbitals                                  1.5E-002
 
  Single-Point Energies (a.u.)
  ----------------------------
  mean field                                  -1.88786024E+002
- 1-RDM linear                                -2.78797152E-013
- 1-RDM quadratic                             -3.54061393E-014
- direct ring                                 -5.78649041E-001
- cumulant 1b/SOSEX                            0.00000000E+000
- cumulant 2g/MBPT3                            0.00000000E+000
+ 1-RDM linear                                -2.90134028E-013
+ 1-RDM quadratic                              2.32394796E-014
+ direct ring                                 -5.78648855E-001
  total energy                                -1.89364673E+002
 
 
  Orbital basis for the RPA+MBPT3 calculation
  -------------------------------------------
  Atomic orbitals: 261 spherical
- Threshold for inert core orbitals (a.u.): -3.000E+000
  Occupied orbitals: 12
  Discarded 3 core orbitals
  Active occupied orbitals: 9
@@ -1347,18 +1383,18 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  -------------------------------------------------------
  #    Freq      Weight    E(Freq)             
  -------------------------------------------------------
- 1    1.9E-002  4.8E-002  -2.559431E+000      
- 2    1.0E-001  1.2E-001  -2.529506E+000      
- 3    2.7E-001  2.2E-001  -2.364281E+000      
- 4    5.6E-001  3.7E-001  -1.922299E+000      
- 5    1.0E+000  6.3E-001  -1.240253E+000      
+ 1    1.9E-002  4.8E-002  -2.559429E+000      
+ 2    1.0E-001  1.2E-001  -2.529504E+000      
+ 3    2.7E-001  2.2E-001  -2.364279E+000      
+ 4    5.6E-001  3.7E-001  -1.922298E+000      
+ 5    1.0E+000  6.3E-001  -1.240252E+000      
  6    1.9E+000  1.1E+000  -5.776698E-001      
- 7    3.6E+000  2.4E+000  -1.663089E-001      
- 8    7.4E+000  6.0E+000  -2.133905E-002      
- 9    1.9E+001  2.3E+001  -6.435878E-004      
- 10   1.1E+002  2.8E+002  -7.734591E-007      
+ 7    3.6E+000  2.4E+000  -1.663091E-001      
+ 8    7.4E+000  6.0E+000  -2.133910E-002      
+ 9    1.9E+001  2.3E+001  -6.435896E-004      
+ 10   1.1E+002  2.8E+002  -7.734613E-007      
 
- RPA correlation energy (a.u.): -5.78649040E-001
+ RPA correlation energy (a.u.): -5.78648854E-001
  Direct-ring T2 amplitudes
  cutoff for linear dependencies     1.0E-010
  cutoff for eigenvalues             1.0E-006
@@ -1366,7 +1402,7 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Removing small eigenvalues of T2
  remove mu if Abs(a(mu)) <= supersystem threshold = 1.000E-006
  Removed 42% of eigenvectors
- Full set of eigenvecs:    1019
+ Full set of eigenvecs:    1020
  Reduced set of eigenvecs: 596
  NVecsT2/(NOcc+NVirt)     2.7E+000
 
@@ -1374,10 +1410,14 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
                    Particle-Hole Corrections to Direct RPA                   
  ----------------------------------------------------------------------------
 
- Energy terms: EcSOSEX, Ec2b, Ec2c, Ec2d, Ec2g, Ec2h, Ec2i, Ec2j
- Definitions: Table 2 of Ref. 1
+ EcPH = EcSOSEX + Ec2b + Ec2d + Ec2g + Ec2h + 2 Ec2i
+ Definitions: Eq. 13 and Table 1 in Ref. 1
 
- 1. D. Cieśliński, A. M. Tucholska, and M. Modrzejewski
+ 1. K. Syty, G. Czekało, K. N. Pham, and M. Modrzejewski
+    J. Chem. Theory Comput. 21, 5533 (2025);
+    doi: 10.1021/acs.jctc.5c00428
+
+ 2. D. Cieśliński, A. M. Tucholska, and M. Modrzejewski
     J. Chem. Theory Comput. 19, 6619 (2023);
     doi: 10.1021/acs.jctc.3c00496
 
@@ -1390,9 +1430,9 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Localized occupied orbitals: Boys
  Convergence threshold: Max(ij)|dF/dKij| < 1.0E-005
  Max number of iters: 300
- Localization converged in 265 iterations
- Objective function (initial Cholesky localization): 2.0E+001
- Objective function (minimum):                       1.6E+001
+ Localization converged in 244 iterations
+ Objective function (initial Cholesky localization): 2.2E+001
+ Objective function (minimum):                       1.8E+001
  RandomizedSVD will use conventional full-rank SVD
 
  Pair-natural orbitals cutoff 1.0E-007
@@ -1403,46 +1443,46 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  AverageNVirtPNO/NVirt        6.6E-001
  Vabij integrals cutoff       0.0E+000
 
-  10% completed (1.3E-001 s)
-  20% completed (9.0E-002 s)
-  30% completed (1.1E-001 s)
-  40% completed (9.1E-002 s)
-  50% completed (1.0E-001 s)
-  60% completed (9.6E-002 s)
-  70% completed (1.2E-001 s)
-  80% completed (9.2E-002 s)
-  90% completed (1.2E-001 s)
- 100% completed (1.1E-001 s)
+  10% completed (1.0E-001 s)
+  20% completed (6.8E-002 s)
+  30% completed (9.7E-002 s)
+  40% completed (8.1E-002 s)
+  50% completed (8.3E-002 s)
+  60% completed (7.9E-002 s)
+  70% completed (9.3E-002 s)
+  80% completed (7.9E-002 s)
+  90% completed (9.7E-002 s)
+ 100% completed (9.4E-002 s)
 
  Calculation of particle-hole corrections completed
  Skipped 0/45 blocks of Vabij integrals
  Timings in seconds:
- Total time           1.4E+000
- Orbital localization 2.6E-002
- Schwarz inequality   8.7E-003
- SVD                  3.1E-001
- SOSEX                2.3E-001
- Gabij, Gaibj         3.3E-001
- Tr(VGabij)           8.7E-002
- Tr(VGaibj)           7.3E-002
+ Total time           1.2E+000
+ Orbital localization 2.2E-002
+ Schwarz inequality   9.2E-003
+ SVD                  2.5E-001
+ SOSEX                1.6E-001
+ Gabij, Gaibj         2.3E-001
+ Tr(VGabij)           5.9E-002
+ Tr(VGaibj)           6.3E-002
  ZXX                  1.7E-001
- ZYX                  9.5E-002
- Energy terms         1.0E+000
+ ZYX                  1.5E-001
+ Energy terms         8.8E-001
 
 
- Total time                                        8.2E+000
- RPA                                               5.5E-001
- T2 amplitudes                                     6.3E+000
- beyond-RPA corrections                            1.4E+000
+ Total time                                        8.8E+000
+ RPA                                               4.1E-001
+ T2 amplitudes                                     7.3E+000
+ beyond-RPA corrections                            1.2E+000
 
  Single-Point Energies (a.u.)
  ----------------------------
  mean field                                  -1.88786024E+002
- 1-RDM linear                                -2.78797152E-013
- 1-RDM quadratic                             -3.54061393E-014
- direct ring                                 -5.78649040E-001
- cumulant 1b/SOSEX                            1.97984637E-001
- cumulant 2g/MBPT3                           -2.28645794E-001
+ 1-RDM linear                                -2.90134028E-013
+ 1-RDM quadratic                              2.32394796E-014
+ direct ring                                 -5.78648854E-001
+ SOSEX                                        1.97984552E-001
+ 3rd order ph                                -2.28645763E-001
  total energy                                -1.89395334E+002
 
  ----------------------------------------------------------------------------
@@ -1454,7 +1494,6 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Orbital basis for the RPA+MBPT3 calculation
  -------------------------------------------
  Atomic orbitals: 261 spherical
- Threshold for inert core orbitals (a.u.): -3.000E+000
  Occupied orbitals: 12
  Discarded 3 core orbitals
  Active occupied orbitals: 9
@@ -1465,18 +1504,18 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  -------------------------------------------------------
  #    Freq      Weight    E(Freq)             
  -------------------------------------------------------
- 1    1.9E-002  4.8E-002  -2.556381E+000      
- 2    1.0E-001  1.2E-001  -2.526485E+000      
- 3    2.7E-001  2.2E-001  -2.361413E+000      
- 4    5.6E-001  3.7E-001  -1.919808E+000      
- 5    1.0E+000  6.3E-001  -1.238259E+000      
- 6    1.9E+000  1.1E+000  -5.762068E-001      
- 7    3.6E+000  2.4E+000  -1.654856E-001      
- 8    7.4E+000  6.0E+000  -2.114096E-002      
- 9    1.9E+001  2.3E+001  -6.353094E-004      
- 10   1.1E+002  2.8E+002  -7.627918E-007      
+ 1    1.9E-002  4.8E-002  -2.556380E+000      
+ 2    1.0E-001  1.2E-001  -2.526483E+000      
+ 3    2.7E-001  2.2E-001  -2.361412E+000      
+ 4    5.6E-001  3.7E-001  -1.919807E+000      
+ 5    1.0E+000  6.3E-001  -1.238257E+000      
+ 6    1.9E+000  1.1E+000  -5.762060E-001      
+ 7    3.6E+000  2.4E+000  -1.654853E-001      
+ 8    7.4E+000  6.0E+000  -2.114092E-002      
+ 9    1.9E+001  2.3E+001  -6.353082E-004      
+ 10   1.1E+002  2.8E+002  -7.627904E-007      
 
- RPA correlation energy (a.u.): -5.77324704E-001
+ RPA correlation energy (a.u.): -5.77324114E-001
  Direct-ring T2 amplitudes
  cutoff for linear dependencies     1.0E-010
  cutoff for eigenvalues             1.0E-006
@@ -1497,26 +1536,23 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Virtual natural orbitals: 208
 
 
- Total time                                        7.0E+000
- RPA                                               5.6E-001
- T2 amplitudes                                     6.4E+000
- natural orbitals                                  2.1E-002
+ Total time                                        7.9E+000
+ RPA                                               4.3E-001
+ T2 amplitudes                                     7.5E+000
+ natural orbitals                                  1.4E-002
 
  Single-Point Energies (a.u.)
  ----------------------------
  mean field                                  -1.88785693E+002
- 1-RDM linear                                -2.41683640E-013
- 1-RDM quadratic                              5.42135419E-014
- direct ring                                 -5.77324704E-001
- cumulant 1b/SOSEX                            0.00000000E+000
- cumulant 2g/MBPT3                            0.00000000E+000
+ 1-RDM linear                                -3.38920840E-013
+ 1-RDM quadratic                             -1.55732192E-014
+ direct ring                                 -5.77324114E-001
  total energy                                -1.89363017E+002
 
 
  Orbital basis for the RPA+MBPT3 calculation
  -------------------------------------------
  Atomic orbitals: 261 spherical
- Threshold for inert core orbitals (a.u.): -3.000E+000
  Occupied orbitals: 12
  Discarded 3 core orbitals
  Active occupied orbitals: 9
@@ -1527,18 +1563,18 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  -------------------------------------------------------
  #    Freq      Weight    E(Freq)             
  -------------------------------------------------------
- 1    1.9E-002  4.8E-002  -2.556381E+000      
- 2    1.0E-001  1.2E-001  -2.526485E+000      
- 3    2.7E-001  2.2E-001  -2.361413E+000      
- 4    5.6E-001  3.7E-001  -1.919808E+000      
- 5    1.0E+000  6.3E-001  -1.238259E+000      
- 6    1.9E+000  1.1E+000  -5.762068E-001      
- 7    3.6E+000  2.4E+000  -1.654856E-001      
- 8    7.4E+000  6.0E+000  -2.114097E-002      
- 9    1.9E+001  2.3E+001  -6.353073E-004      
- 10   1.1E+002  2.8E+002  -7.627841E-007      
+ 1    1.9E-002  4.8E-002  -2.556379E+000      
+ 2    1.0E-001  1.2E-001  -2.526483E+000      
+ 3    2.7E-001  2.2E-001  -2.361412E+000      
+ 4    5.6E-001  3.7E-001  -1.919807E+000      
+ 5    1.0E+000  6.3E-001  -1.238257E+000      
+ 6    1.9E+000  1.1E+000  -5.762060E-001      
+ 7    3.6E+000  2.4E+000  -1.654853E-001      
+ 8    7.4E+000  6.0E+000  -2.114093E-002      
+ 9    1.9E+001  2.3E+001  -6.353061E-004      
+ 10   1.1E+002  2.8E+002  -7.627827E-007      
 
- RPA correlation energy (a.u.): -5.77324703E-001
+ RPA correlation energy (a.u.): -5.77324113E-001
  Direct-ring T2 amplitudes
  cutoff for linear dependencies     1.0E-010
  cutoff for eigenvalues             1.0E-006
@@ -1554,10 +1590,14 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
                    Particle-Hole Corrections to Direct RPA                   
  ----------------------------------------------------------------------------
 
- Energy terms: EcSOSEX, Ec2b, Ec2c, Ec2d, Ec2g, Ec2h, Ec2i, Ec2j
- Definitions: Table 2 of Ref. 1
+ EcPH = EcSOSEX + Ec2b + Ec2d + Ec2g + Ec2h + 2 Ec2i
+ Definitions: Eq. 13 and Table 1 in Ref. 1
 
- 1. D. Cieśliński, A. M. Tucholska, and M. Modrzejewski
+ 1. K. Syty, G. Czekało, K. N. Pham, and M. Modrzejewski
+    J. Chem. Theory Comput. 21, 5533 (2025);
+    doi: 10.1021/acs.jctc.5c00428
+
+ 2. D. Cieśliński, A. M. Tucholska, and M. Modrzejewski
     J. Chem. Theory Comput. 19, 6619 (2023);
     doi: 10.1021/acs.jctc.3c00496
 
@@ -1570,9 +1610,9 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Localized occupied orbitals: Boys
  Convergence threshold: Max(ij)|dF/dKij| < 1.0E-005
  Max number of iters: 300
- Localization converged in 247 iterations
- Objective function (initial Cholesky localization): 2.0E+001
- Objective function (minimum):                       1.6E+001
+ Localization converged in 202 iterations
+ Objective function (initial Cholesky localization): 2.2E+001
+ Objective function (minimum):                       1.8E+001
  RandomizedSVD will use conventional full-rank SVD
 
  Pair-natural orbitals cutoff 1.0E-007
@@ -1583,47 +1623,47 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  AverageNVirtPNO/NVirt        6.5E-001
  Vabij integrals cutoff       0.0E+000
 
-  10% completed (1.2E-001 s)
-  20% completed (8.4E-002 s)
-  30% completed (1.2E-001 s)
-  40% completed (9.5E-002 s)
-  50% completed (1.1E-001 s)
-  60% completed (9.5E-002 s)
-  70% completed (1.1E-001 s)
-  80% completed (9.2E-002 s)
-  90% completed (1.1E-001 s)
- 100% completed (1.1E-001 s)
+  10% completed (1.0E-001 s)
+  20% completed (6.3E-002 s)
+  30% completed (9.7E-002 s)
+  40% completed (7.9E-002 s)
+  50% completed (7.8E-002 s)
+  60% completed (7.4E-002 s)
+  70% completed (8.9E-002 s)
+  80% completed (7.6E-002 s)
+  90% completed (9.1E-002 s)
+ 100% completed (8.9E-002 s)
 
  Calculation of particle-hole corrections completed
  Skipped 0/45 blocks of Vabij integrals
  Timings in seconds:
- Total time           1.4E+000
- Orbital localization 2.5E-002
- Schwarz inequality   1.0E-002
- SVD                  2.8E-001
- SOSEX                2.4E-001
- Gabij, Gaibj         3.2E-001
- Tr(VGabij)           8.4E-002
- Tr(VGaibj)           7.3E-002
+ Total time           1.1E+000
+ Orbital localization 2.0E-002
+ Schwarz inequality   1.1E-002
+ SVD                  2.3E-001
+ SOSEX                1.6E-001
+ Gabij, Gaibj         1.9E-001
+ Tr(VGabij)           6.2E-002
+ Tr(VGaibj)           6.0E-002
  ZXX                  1.7E-001
- ZYX                  1.0E-001
- Energy terms         1.0E+000
+ ZYX                  1.4E-001
+ Energy terms         8.4E-001
 
 
- Total time                                        8.1E+000
- RPA                                               5.3E-001
- T2 amplitudes                                     6.2E+000
- beyond-RPA corrections                            1.4E+000
+ Total time                                        8.6E+000
+ RPA                                               4.0E-001
+ T2 amplitudes                                     7.1E+000
+ beyond-RPA corrections                            1.1E+000
 
  Single-Point Energies (a.u.)
  ----------------------------
  mean field                                  -1.88785693E+002
- 1-RDM linear                                -2.41683640E-013
- 1-RDM quadratic                              5.42135419E-014
- direct ring                                 -5.77324703E-001
- cumulant 1b/SOSEX                            1.97464337E-001
- cumulant 2g/MBPT3                           -2.28342057E-001
- total energy                                -1.89393895E+002
+ 1-RDM linear                                -3.38920840E-013
+ 1-RDM quadratic                             -1.55732192E-014
+ direct ring                                 -5.77324113E-001
+ SOSEX                                        1.97464229E-001
+ 3rd order ph                                -2.28341892E-001
+ total energy                                -1.89393894E+002
 
  ----------------------------------------------------------------------------
                 RPA for Dimer AB: H4C2O4 + ghost centers H2CO2               
@@ -1634,7 +1674,6 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Orbital basis for the RPA+MBPT3 calculation
  -------------------------------------------
  Atomic orbitals: 261 spherical
- Threshold for inert core orbitals (a.u.): -3.000E+000
  Occupied orbitals: 24
  Discarded 6 core orbitals
  Active occupied orbitals: 18
@@ -1645,18 +1684,18 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  -------------------------------------------------------
  #    Freq      Weight    E(Freq)             
  -------------------------------------------------------
- 1    1.9E-002  4.8E-002  -5.066041E+000      
- 2    1.0E-001  1.2E-001  -5.008895E+000      
- 3    2.7E-001  2.2E-001  -4.691838E+000      
- 4    5.6E-001  3.7E-001  -3.832826E+000      
- 5    1.0E+000  6.3E-001  -2.485095E+000      
- 6    1.9E+000  1.1E+000  -1.160684E+000      
- 7    3.6E+000  2.4E+000  -3.344545E-001      
- 8    7.4E+000  6.0E+000  -4.291328E-002      
+ 1    1.9E-002  4.8E-002  -5.066035E+000      
+ 2    1.0E-001  1.2E-001  -5.008889E+000      
+ 3    2.7E-001  2.2E-001  -4.691833E+000      
+ 4    5.6E-001  3.7E-001  -3.832822E+000      
+ 5    1.0E+000  6.3E-001  -2.485092E+000      
+ 6    1.9E+000  1.1E+000  -1.160683E+000      
+ 7    3.6E+000  2.4E+000  -3.344543E-001      
+ 8    7.4E+000  6.0E+000  -4.291327E-002      
  9    1.9E+001  2.3E+001  -1.293827E-003      
- 10   1.1E+002  2.8E+002  -1.554702E-006      
+ 10   1.1E+002  2.8E+002  -1.554701E-006      
 
- RPA correlation energy (a.u.): -1.15633588E+000
+ RPA correlation energy (a.u.): -1.15633486E+000
  Direct-ring T2 amplitudes
  cutoff for linear dependencies     1.0E-010
  cutoff for eigenvalues             1.0E-006
@@ -1677,26 +1716,23 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Virtual natural orbitals: 232
 
 
- Total time                                        8.7E+000
- RPA                                               6.8E-001
- T2 amplitudes                                     8.0E+000
- natural orbitals                                  4.2E-002
+ Total time                                        1.0E+001
+ RPA                                               6.0E-001
+ T2 amplitudes                                     9.3E+000
+ natural orbitals                                  2.2E-002
 
  Single-Point Energies (a.u.)
  ----------------------------
  mean field                                  -3.77588591E+002
- 1-RDM linear                                -2.88249493E-013
- 1-RDM quadratic                              6.89406081E-014
- direct ring                                 -1.15633588E+000
- cumulant 1b/SOSEX                            0.00000000E+000
- cumulant 2g/MBPT3                            0.00000000E+000
- total energy                                -3.78744927E+002
+ 1-RDM linear                                -8.70444177E-013
+ 1-RDM quadratic                             -3.46827482E-014
+ direct ring                                 -1.15633486E+000
+ total energy                                -3.78744926E+002
 
 
  Orbital basis for the RPA+MBPT3 calculation
  -------------------------------------------
  Atomic orbitals: 261 spherical
- Threshold for inert core orbitals (a.u.): -3.000E+000
  Occupied orbitals: 24
  Discarded 6 core orbitals
  Active occupied orbitals: 18
@@ -1707,18 +1743,18 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  -------------------------------------------------------
  #    Freq      Weight    E(Freq)             
  -------------------------------------------------------
- 1    1.9E-002  4.8E-002  -5.066041E+000      
- 2    1.0E-001  1.2E-001  -5.008895E+000      
- 3    2.7E-001  2.2E-001  -4.691838E+000      
- 4    5.6E-001  3.7E-001  -3.832826E+000      
- 5    1.0E+000  6.3E-001  -2.485095E+000      
- 6    1.9E+000  1.1E+000  -1.160684E+000      
- 7    3.6E+000  2.4E+000  -3.344544E-001      
- 8    7.4E+000  6.0E+000  -4.291329E-002      
+ 1    1.9E-002  4.8E-002  -5.066035E+000      
+ 2    1.0E-001  1.2E-001  -5.008889E+000      
+ 3    2.7E-001  2.2E-001  -4.691833E+000      
+ 4    5.6E-001  3.7E-001  -3.832822E+000      
+ 5    1.0E+000  6.3E-001  -2.485092E+000      
+ 6    1.9E+000  1.1E+000  -1.160683E+000      
+ 7    3.6E+000  2.4E+000  -3.344543E-001      
+ 8    7.4E+000  6.0E+000  -4.291328E-002      
  9    1.9E+001  2.3E+001  -1.293826E-003      
  10   1.1E+002  2.8E+002  -1.554696E-006      
 
- RPA correlation energy (a.u.): -1.15633588E+000
+ RPA correlation energy (a.u.): -1.15633486E+000
  Direct-ring T2 amplitudes
  cutoff for linear dependencies     1.0E-010
  cutoff for eigenvalues             1.0E-006
@@ -1726,7 +1762,7 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Removing small eigenvalues of T2
  remove mu if Abs(a(mu)) <= supersystem threshold = 1.000E-006
  Removed 37% of eigenvectors
- Full set of eigenvecs:    1704
+ Full set of eigenvecs:    1705
  Reduced set of eigenvecs: 1079
  NVecsT2/(NOcc+NVirt)     4.3E+000
 
@@ -1734,10 +1770,14 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
                    Particle-Hole Corrections to Direct RPA                   
  ----------------------------------------------------------------------------
 
- Energy terms: EcSOSEX, Ec2b, Ec2c, Ec2d, Ec2g, Ec2h, Ec2i, Ec2j
- Definitions: Table 2 of Ref. 1
+ EcPH = EcSOSEX + Ec2b + Ec2d + Ec2g + Ec2h + 2 Ec2i
+ Definitions: Eq. 13 and Table 1 in Ref. 1
 
- 1. D. Cieśliński, A. M. Tucholska, and M. Modrzejewski
+ 1. K. Syty, G. Czekało, K. N. Pham, and M. Modrzejewski
+    J. Chem. Theory Comput. 21, 5533 (2025);
+    doi: 10.1021/acs.jctc.5c00428
+
+ 2. D. Cieśliński, A. M. Tucholska, and M. Modrzejewski
     J. Chem. Theory Comput. 19, 6619 (2023);
     doi: 10.1021/acs.jctc.3c00496
 
@@ -1751,8 +1791,8 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Convergence threshold: Max(ij)|dF/dKij| < 1.0E-005
  Max number of iters: 300
  Localization not converged
- Objective function (initial Cholesky localization): 4.1E+001
- Objective function (minimum):                       3.2E+001
+ Objective function (initial Cholesky localization): 4.5E+001
+ Objective function (minimum):                       3.5E+001
  RandomizedSVD will use conventional full-rank SVD
 
  Pair-natural orbitals cutoff 1.0E-007
@@ -1763,47 +1803,47 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  AverageNVirtPNO/NVirt        6.7E-001
  Vabij integrals cutoff       0.0E+000
 
-  10% completed (6.3E-001 s)
-  20% completed (6.2E-001 s)
-  30% completed (6.4E-001 s)
-  40% completed (6.0E-001 s)
-  50% completed (6.1E-001 s)
-  60% completed (6.3E-001 s)
-  70% completed (6.2E-001 s)
-  80% completed (6.2E-001 s)
-  90% completed (6.1E-001 s)
- 100% completed (6.6E-001 s)
+  10% completed (4.4E-001 s)
+  20% completed (4.4E-001 s)
+  30% completed (4.5E-001 s)
+  40% completed (4.4E-001 s)
+  50% completed (4.3E-001 s)
+  60% completed (4.3E-001 s)
+  70% completed (4.6E-001 s)
+  80% completed (4.5E-001 s)
+  90% completed (4.6E-001 s)
+ 100% completed (5.1E-001 s)
 
  Calculation of particle-hole corrections completed
  Skipped 0/171 blocks of Vabij integrals
  Timings in seconds:
- Total time           7.7E+000
- Orbital localization 5.7E-002
- Schwarz inequality   1.2E-002
- SVD                  1.4E+000
- SOSEX                1.1E+000
- Gabij, Gaibj         3.2E+000
- Tr(VGabij)           3.5E-001
- Tr(VGaibj)           3.3E-001
- ZXX                  6.6E-001
- ZYX                  2.5E-001
- Energy terms         6.3E+000
+ Total time           5.7E+000
+ Orbital localization 5.0E-002
+ Schwarz inequality   1.3E-002
+ SVD                  1.1E+000
+ SOSEX                7.6E-001
+ Gabij, Gaibj         1.8E+000
+ Tr(VGabij)           2.9E-001
+ Tr(VGaibj)           2.6E-001
+ ZXX                  6.7E-001
+ ZYX                  3.4E-001
+ Energy terms         4.5E+000
 
 
  Total time                                        1.6E+001
- RPA                                               6.9E-001
- T2 amplitudes                                     7.8E+000
- beyond-RPA corrections                            7.7E+000
+ RPA                                               6.0E-001
+ T2 amplitudes                                     9.2E+000
+ beyond-RPA corrections                            5.7E+000
 
  Single-Point Energies (a.u.)
  ----------------------------
  mean field                                  -3.77588591E+002
- 1-RDM linear                                -2.88249493E-013
- 1-RDM quadratic                              6.89406081E-014
- direct ring                                 -1.15633588E+000
- cumulant 1b/SOSEX                            3.93159446E-001
- cumulant 2g/MBPT3                           -4.54682499E-001
- total energy                                -3.78806450E+002
+ 1-RDM linear                                -8.70444177E-013
+ 1-RDM quadratic                             -3.46827482E-014
+ direct ring                                 -1.15633486E+000
+ SOSEX                                        3.93159098E-001
+ 3rd order ph                                -4.54682327E-001
+ total energy                                -3.78806449E+002
 
  ----------------------------------------------------------------------------
                 RPA for Dimer BC: H4C2O4 + ghost centers H2CO2               
@@ -1814,7 +1854,6 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Orbital basis for the RPA+MBPT3 calculation
  -------------------------------------------
  Atomic orbitals: 261 spherical
- Threshold for inert core orbitals (a.u.): -3.000E+000
  Occupied orbitals: 24
  Discarded 6 core orbitals
  Active occupied orbitals: 18
@@ -1825,18 +1864,18 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  -------------------------------------------------------
  #    Freq      Weight    E(Freq)             
  -------------------------------------------------------
- 1    1.9E-002  4.8E-002  -5.109425E+000      
- 2    1.0E-001  1.2E-001  -5.050274E+000      
- 3    2.7E-001  2.2E-001  -4.723107E+000      
- 4    5.6E-001  3.7E-001  -3.844204E+000      
- 5    1.0E+000  6.3E-001  -2.481784E+000      
- 6    1.9E+000  1.1E+000  -1.155584E+000      
- 7    3.6E+000  2.4E+000  -3.322604E-001      
- 8    7.4E+000  6.0E+000  -4.253607E-002      
+ 1    1.9E-002  4.8E-002  -5.109422E+000      
+ 2    1.0E-001  1.2E-001  -5.050270E+000      
+ 3    2.7E-001  2.2E-001  -4.723104E+000      
+ 4    5.6E-001  3.7E-001  -3.844201E+000      
+ 5    1.0E+000  6.3E-001  -2.481782E+000      
+ 6    1.9E+000  1.1E+000  -1.155583E+000      
+ 7    3.6E+000  2.4E+000  -3.322603E-001      
+ 8    7.4E+000  6.0E+000  -4.253608E-002      
  9    1.9E+001  2.3E+001  -1.280454E-003      
  10   1.1E+002  2.8E+002  -1.538079E-006      
 
- RPA correlation energy (a.u.): -1.15672242E+000
+ RPA correlation energy (a.u.): -1.15672166E+000
  Direct-ring T2 amplitudes
  cutoff for linear dependencies     1.0E-010
  cutoff for eigenvalues             1.0E-006
@@ -1857,26 +1896,23 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Virtual natural orbitals: 234
 
 
- Total time                                        1.1E+001
- RPA                                               6.9E-001
- T2 amplitudes                                     9.8E+000
- natural orbitals                                  4.5E-002
+ Total time                                        1.0E+001
+ RPA                                               6.0E-001
+ T2 amplitudes                                     9.3E+000
+ natural orbitals                                  2.3E-002
 
  Single-Point Energies (a.u.)
  ----------------------------
  mean field                                  -3.77574432E+002
- 1-RDM linear                                -3.24253830E-013
- 1-RDM quadratic                             -1.21608348E-014
- direct ring                                 -1.15672242E+000
- cumulant 1b/SOSEX                            0.00000000E+000
- cumulant 2g/MBPT3                            0.00000000E+000
- total energy                                -3.78731154E+002
+ 1-RDM linear                                -4.05710670E-013
+ 1-RDM quadratic                             -1.72736403E-014
+ direct ring                                 -1.15672166E+000
+ total energy                                -3.78731153E+002
 
 
  Orbital basis for the RPA+MBPT3 calculation
  -------------------------------------------
  Atomic orbitals: 261 spherical
- Threshold for inert core orbitals (a.u.): -3.000E+000
  Occupied orbitals: 24
  Discarded 6 core orbitals
  Active occupied orbitals: 18
@@ -1887,18 +1923,18 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  -------------------------------------------------------
  #    Freq      Weight    E(Freq)             
  -------------------------------------------------------
- 1    1.9E-002  4.8E-002  -5.109425E+000      
- 2    1.0E-001  1.2E-001  -5.050274E+000      
- 3    2.7E-001  2.2E-001  -4.723107E+000      
- 4    5.6E-001  3.7E-001  -3.844204E+000      
- 5    1.0E+000  6.3E-001  -2.481784E+000      
- 6    1.9E+000  1.1E+000  -1.155584E+000      
- 7    3.6E+000  2.4E+000  -3.322604E-001      
- 8    7.4E+000  6.0E+000  -4.253608E-002      
- 9    1.9E+001  2.3E+001  -1.280453E-003      
- 10   1.1E+002  2.8E+002  -1.538060E-006      
+ 1    1.9E-002  4.8E-002  -5.109422E+000      
+ 2    1.0E-001  1.2E-001  -5.050270E+000      
+ 3    2.7E-001  2.2E-001  -4.723104E+000      
+ 4    5.6E-001  3.7E-001  -3.844201E+000      
+ 5    1.0E+000  6.3E-001  -2.481782E+000      
+ 6    1.9E+000  1.1E+000  -1.155583E+000      
+ 7    3.6E+000  2.4E+000  -3.322603E-001      
+ 8    7.4E+000  6.0E+000  -4.253609E-002      
+ 9    1.9E+001  2.3E+001  -1.280454E-003      
+ 10   1.1E+002  2.8E+002  -1.538061E-006      
 
- RPA correlation energy (a.u.): -1.15672242E+000
+ RPA correlation energy (a.u.): -1.15672166E+000
  Direct-ring T2 amplitudes
  cutoff for linear dependencies     1.0E-010
  cutoff for eigenvalues             1.0E-006
@@ -1906,7 +1942,7 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Removing small eigenvalues of T2
  remove mu if Abs(a(mu)) <= supersystem threshold = 1.000E-006
  Removed 36% of eigenvectors
- Full set of eigenvecs:    1719
+ Full set of eigenvecs:    1717
  Reduced set of eigenvecs: 1092
  NVecsT2/(NOcc+NVirt)     4.3E+000
 
@@ -1914,10 +1950,14 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
                    Particle-Hole Corrections to Direct RPA                   
  ----------------------------------------------------------------------------
 
- Energy terms: EcSOSEX, Ec2b, Ec2c, Ec2d, Ec2g, Ec2h, Ec2i, Ec2j
- Definitions: Table 2 of Ref. 1
+ EcPH = EcSOSEX + Ec2b + Ec2d + Ec2g + Ec2h + 2 Ec2i
+ Definitions: Eq. 13 and Table 1 in Ref. 1
 
- 1. D. Cieśliński, A. M. Tucholska, and M. Modrzejewski
+ 1. K. Syty, G. Czekało, K. N. Pham, and M. Modrzejewski
+    J. Chem. Theory Comput. 21, 5533 (2025);
+    doi: 10.1021/acs.jctc.5c00428
+
+ 2. D. Cieśliński, A. M. Tucholska, and M. Modrzejewski
     J. Chem. Theory Comput. 19, 6619 (2023);
     doi: 10.1021/acs.jctc.3c00496
 
@@ -1931,8 +1971,8 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Convergence threshold: Max(ij)|dF/dKij| < 1.0E-005
  Max number of iters: 300
  Localization not converged
- Objective function (initial Cholesky localization): 4.1E+001
- Objective function (minimum):                       3.2E+001
+ Objective function (initial Cholesky localization): 4.4E+001
+ Objective function (minimum):                       3.5E+001
  RandomizedSVD will use conventional full-rank SVD
 
  Pair-natural orbitals cutoff 1.0E-007
@@ -1943,47 +1983,47 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  AverageNVirtPNO/NVirt        6.4E-001
  Vabij integrals cutoff       0.0E+000
 
-  10% completed (5.9E-001 s)
-  20% completed (6.4E-001 s)
-  30% completed (5.9E-001 s)
-  40% completed (5.9E-001 s)
-  50% completed (6.2E-001 s)
-  60% completed (6.1E-001 s)
-  70% completed (6.2E-001 s)
-  80% completed (6.0E-001 s)
-  90% completed (6.3E-001 s)
- 100% completed (6.6E-001 s)
+  10% completed (4.6E-001 s)
+  20% completed (4.7E-001 s)
+  30% completed (4.7E-001 s)
+  40% completed (4.5E-001 s)
+  50% completed (4.2E-001 s)
+  60% completed (4.2E-001 s)
+  70% completed (4.6E-001 s)
+  80% completed (4.4E-001 s)
+  90% completed (4.5E-001 s)
+ 100% completed (5.2E-001 s)
 
  Calculation of particle-hole corrections completed
  Skipped 0/171 blocks of Vabij integrals
  Timings in seconds:
- Total time           7.8E+000
- Orbital localization 8.3E-002
- Schwarz inequality   1.1E-002
- SVD                  1.6E+000
- SOSEX                1.0E+000
- Gabij, Gaibj         3.1E+000
- Tr(VGabij)           3.6E-001
- Tr(VGaibj)           3.3E-001
- ZXX                  6.5E-001
- ZYX                  2.3E-001
- Energy terms         6.2E+000
+ Total time           5.8E+000
+ Orbital localization 5.1E-002
+ Schwarz inequality   1.3E-002
+ SVD                  1.2E+000
+ SOSEX                7.2E-001
+ Gabij, Gaibj         1.9E+000
+ Tr(VGabij)           2.7E-001
+ Tr(VGaibj)           2.6E-001
+ ZXX                  6.7E-001
+ ZYX                  3.4E-001
+ Energy terms         4.6E+000
 
 
  Total time                                        1.6E+001
- RPA                                               6.8E-001
- T2 amplitudes                                     8.0E+000
- beyond-RPA corrections                            7.8E+000
+ RPA                                               5.9E-001
+ T2 amplitudes                                     9.3E+000
+ beyond-RPA corrections                            5.8E+000
 
  Single-Point Energies (a.u.)
  ----------------------------
  mean field                                  -3.77574432E+002
- 1-RDM linear                                -3.24253830E-013
- 1-RDM quadratic                             -1.21608348E-014
- direct ring                                 -1.15672242E+000
- cumulant 1b/SOSEX                            3.95032933E-001
- cumulant 2g/MBPT3                           -4.56765546E-001
- total energy                                -3.78792887E+002
+ 1-RDM linear                                -4.05710670E-013
+ 1-RDM quadratic                             -1.72736403E-014
+ direct ring                                 -1.15672166E+000
+ SOSEX                                        3.95032743E-001
+ 3rd order ph                                -4.56765358E-001
+ total energy                                -3.78792886E+002
 
  ----------------------------------------------------------------------------
                 RPA for Dimer AC: H4C2O4 + ghost centers H2CO2               
@@ -1994,7 +2034,6 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Orbital basis for the RPA+MBPT3 calculation
  -------------------------------------------
  Atomic orbitals: 261 spherical
- Threshold for inert core orbitals (a.u.): -3.000E+000
  Occupied orbitals: 24
  Discarded 6 core orbitals
  Active occupied orbitals: 18
@@ -2005,18 +2044,18 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  -------------------------------------------------------
  #    Freq      Weight    E(Freq)             
  -------------------------------------------------------
- 1    1.9E-002  4.8E-002  -5.128436E+000      
- 2    1.0E-001  1.2E-001  -5.068388E+000      
- 3    2.7E-001  2.2E-001  -4.736822E+000      
- 4    5.6E-001  3.7E-001  -3.849892E+000      
- 5    1.0E+000  6.3E-001  -2.481938E+000      
- 6    1.9E+000  1.1E+000  -1.154510E+000      
- 7    3.6E+000  2.4E+000  -3.316292E-001      
- 8    7.4E+000  6.0E+000  -4.241782E-002      
- 9    1.9E+001  2.3E+001  -1.276351E-003      
- 10   1.1E+002  2.8E+002  -1.533012E-006      
+ 1    1.9E-002  4.8E-002  -5.128430E+000      
+ 2    1.0E-001  1.2E-001  -5.068383E+000      
+ 3    2.7E-001  2.2E-001  -4.736817E+000      
+ 4    5.6E-001  3.7E-001  -3.849888E+000      
+ 5    1.0E+000  6.3E-001  -2.481935E+000      
+ 6    1.9E+000  1.1E+000  -1.154509E+000      
+ 7    3.6E+000  2.4E+000  -3.316286E-001      
+ 8    7.4E+000  6.0E+000  -4.241771E-002      
+ 9    1.9E+001  2.3E+001  -1.276348E-003      
+ 10   1.1E+002  2.8E+002  -1.533008E-006      
 
- RPA correlation energy (a.u.): -1.15748177E+000
+ RPA correlation energy (a.u.): -1.15748031E+000
  Direct-ring T2 amplitudes
  cutoff for linear dependencies     1.0E-010
  cutoff for eigenvalues             1.0E-006
@@ -2037,26 +2076,23 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Virtual natural orbitals: 232
 
 
- Total time                                        8.7E+000
- RPA                                               8.8E-001
- T2 amplitudes                                     7.8E+000
- natural orbitals                                  3.4E-002
+ Total time                                        1.0E+001
+ RPA                                               6.0E-001
+ T2 amplitudes                                     9.4E+000
+ natural orbitals                                  2.2E-002
 
  Single-Point Energies (a.u.)
  ----------------------------
  mean field                                  -3.77567468E+002
- 1-RDM linear                                -1.02372022E-012
- 1-RDM quadratic                              2.57350430E-014
- direct ring                                 -1.15748177E+000
- cumulant 1b/SOSEX                            0.00000000E+000
- cumulant 2g/MBPT3                            0.00000000E+000
- total energy                                -3.78724950E+002
+ 1-RDM linear                                -9.61481329E-013
+ 1-RDM quadratic                             -4.71772036E-014
+ direct ring                                 -1.15748031E+000
+ total energy                                -3.78724948E+002
 
 
  Orbital basis for the RPA+MBPT3 calculation
  -------------------------------------------
  Atomic orbitals: 261 spherical
- Threshold for inert core orbitals (a.u.): -3.000E+000
  Occupied orbitals: 24
  Discarded 6 core orbitals
  Active occupied orbitals: 18
@@ -2067,18 +2103,18 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  -------------------------------------------------------
  #    Freq      Weight    E(Freq)             
  -------------------------------------------------------
- 1    1.9E-002  4.8E-002  -5.128436E+000      
- 2    1.0E-001  1.2E-001  -5.068388E+000      
- 3    2.7E-001  2.2E-001  -4.736822E+000      
- 4    5.6E-001  3.7E-001  -3.849892E+000      
- 5    1.0E+000  6.3E-001  -2.481938E+000      
- 6    1.9E+000  1.1E+000  -1.154510E+000      
- 7    3.6E+000  2.4E+000  -3.316292E-001      
- 8    7.4E+000  6.0E+000  -4.241782E-002      
- 9    1.9E+001  2.3E+001  -1.276351E-003      
- 10   1.1E+002  2.8E+002  -1.533004E-006      
+ 1    1.9E-002  4.8E-002  -5.128430E+000      
+ 2    1.0E-001  1.2E-001  -5.068383E+000      
+ 3    2.7E-001  2.2E-001  -4.736817E+000      
+ 4    5.6E-001  3.7E-001  -3.849888E+000      
+ 5    1.0E+000  6.3E-001  -2.481935E+000      
+ 6    1.9E+000  1.1E+000  -1.154509E+000      
+ 7    3.6E+000  2.4E+000  -3.316286E-001      
+ 8    7.4E+000  6.0E+000  -4.241772E-002      
+ 9    1.9E+001  2.3E+001  -1.276347E-003      
+ 10   1.1E+002  2.8E+002  -1.533000E-006      
 
- RPA correlation energy (a.u.): -1.15748177E+000
+ RPA correlation energy (a.u.): -1.15748031E+000
  Direct-ring T2 amplitudes
  cutoff for linear dependencies     1.0E-010
  cutoff for eigenvalues             1.0E-006
@@ -2086,7 +2122,7 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Removing small eigenvalues of T2
  remove mu if Abs(a(mu)) <= supersystem threshold = 1.000E-006
  Removed 36% of eigenvectors
- Full set of eigenvecs:    1706
+ Full set of eigenvecs:    1707
  Reduced set of eigenvecs: 1087
  NVecsT2/(NOcc+NVirt)     4.3E+000
 
@@ -2094,10 +2130,14 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
                    Particle-Hole Corrections to Direct RPA                   
  ----------------------------------------------------------------------------
 
- Energy terms: EcSOSEX, Ec2b, Ec2c, Ec2d, Ec2g, Ec2h, Ec2i, Ec2j
- Definitions: Table 2 of Ref. 1
+ EcPH = EcSOSEX + Ec2b + Ec2d + Ec2g + Ec2h + 2 Ec2i
+ Definitions: Eq. 13 and Table 1 in Ref. 1
 
- 1. D. Cieśliński, A. M. Tucholska, and M. Modrzejewski
+ 1. K. Syty, G. Czekało, K. N. Pham, and M. Modrzejewski
+    J. Chem. Theory Comput. 21, 5533 (2025);
+    doi: 10.1021/acs.jctc.5c00428
+
+ 2. D. Cieśliński, A. M. Tucholska, and M. Modrzejewski
     J. Chem. Theory Comput. 19, 6619 (2023);
     doi: 10.1021/acs.jctc.3c00496
 
@@ -2111,8 +2151,8 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  Convergence threshold: Max(ij)|dF/dKij| < 1.0E-005
  Max number of iters: 300
  Localization not converged
- Objective function (initial Cholesky localization): 4.1E+001
- Objective function (minimum):                       3.2E+001
+ Objective function (initial Cholesky localization): 4.5E+001
+ Objective function (minimum):                       3.5E+001
  RandomizedSVD will use conventional full-rank SVD
 
  Pair-natural orbitals cutoff 1.0E-007
@@ -2123,47 +2163,47 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  AverageNVirtPNO/NVirt        6.6E-001
  Vabij integrals cutoff       0.0E+000
 
-  10% completed (6.5E-001 s)
-  20% completed (5.3E-001 s)
-  30% completed (6.1E-001 s)
-  40% completed (5.7E-001 s)
-  50% completed (5.9E-001 s)
-  60% completed (5.8E-001 s)
-  70% completed (6.0E-001 s)
-  80% completed (6.2E-001 s)
-  90% completed (6.2E-001 s)
- 100% completed (6.2E-001 s)
+  10% completed (4.5E-001 s)
+  20% completed (4.4E-001 s)
+  30% completed (4.5E-001 s)
+  40% completed (4.3E-001 s)
+  50% completed (4.2E-001 s)
+  60% completed (4.2E-001 s)
+  70% completed (4.4E-001 s)
+  80% completed (4.4E-001 s)
+  90% completed (4.5E-001 s)
+ 100% completed (4.8E-001 s)
 
  Calculation of particle-hole corrections completed
  Skipped 0/171 blocks of Vabij integrals
  Timings in seconds:
- Total time           7.4E+000
- Orbital localization 5.7E-002
- Schwarz inequality   1.1E-002
- SVD                  1.3E+000
- SOSEX                1.0E+000
- Gabij, Gaibj         3.0E+000
- Tr(VGabij)           3.4E-001
- Tr(VGaibj)           3.1E-001
- ZXX                  6.5E-001
- ZYX                  2.5E-001
- Energy terms         6.0E+000
+ Total time           5.6E+000
+ Orbital localization 5.0E-002
+ Schwarz inequality   1.3E-002
+ SVD                  1.1E+000
+ SOSEX                7.1E-001
+ Gabij, Gaibj         1.8E+000
+ Tr(VGabij)           2.7E-001
+ Tr(VGaibj)           2.6E-001
+ ZXX                  6.7E-001
+ ZYX                  3.3E-001
+ Energy terms         4.4E+000
 
 
- Total time                                        1.6E+001
- RPA                                               6.8E-001
- T2 amplitudes                                     7.8E+000
- beyond-RPA corrections                            7.4E+000
+ Total time                                        1.5E+001
+ RPA                                               6.0E-001
+ T2 amplitudes                                     9.3E+000
+ beyond-RPA corrections                            5.6E+000
 
  Single-Point Energies (a.u.)
  ----------------------------
  mean field                                  -3.77567468E+002
- 1-RDM linear                                -1.02372022E-012
- 1-RDM quadratic                              2.57350430E-014
- direct ring                                 -1.15748177E+000
- cumulant 1b/SOSEX                            3.95288249E-001
- cumulant 2g/MBPT3                           -4.57665874E-001
- total energy                                -3.78787327E+002
+ 1-RDM linear                                -9.61481329E-013
+ 1-RDM quadratic                             -4.71772036E-014
+ direct ring                                 -1.15748031E+000
+ SOSEX                                        3.95287858E-001
+ 3rd order ph                                -4.57665556E-001
+ total energy                                -3.78787326E+002
 
  ----------------------------------------------------------------------------
                     Errors due to numerical approximations                   
@@ -2172,27 +2212,27 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  error for each approximation is defined as energy(i)-energy(i-1)
 
  i                                  direct-ring energy               error
- 1  accurate                             2.045104E-001
- 2  natural orbitals                     2.045108E-001            4.0E-007
- 3  eigendecomposition of T2             2.045109E-001            8.3E-008
- 4  pair-natural orbitals                2.045111E-001            2.4E-007
+ 1  accurate                             2.045168E-001
+ 2  natural orbitals                     2.045172E-001            4.0E-007
+ 3  eigendecomposition of T2             2.045173E-001            7.8E-008
+ 4  pair-natural orbitals                2.045176E-001            2.4E-007
 
 
  sensitivity to perturbations of T2CutoffThresh
  all values in kcal/mol
 
  T2CutoffThresh   EintNadd(direct ring)
- 1.010E-006              2.045109E-001
- 1.020E-006              2.045109E-001
- 1.030E-006              2.045109E-001
- 1.040E-006              2.045109E-001
- 1.050E-006              2.045109E-001
- 1.060E-006              2.045109E-001
- 1.070E-006              2.045109E-001
- 1.080E-006              2.045109E-001
- 1.090E-006              2.045109E-001
- 1.100E-006              2.045109E-001
- 1.000E-006              2.045109E-001
+ 1.010E-006              2.045173E-001
+ 1.020E-006              2.045173E-001
+ 1.030E-006              2.045173E-001
+ 1.040E-006              2.045173E-001
+ 1.050E-006              2.045173E-001
+ 1.060E-006              2.045173E-001
+ 1.070E-006              2.045173E-001
+ 1.080E-006              2.045173E-001
+ 1.090E-006              2.045173E-001
+ 1.100E-006              2.045173E-001
+ 1.000E-006              2.045173E-001
  max abs diff                 3.2E-008
  max rel diff                 1.5E-007
 
@@ -2200,13 +2240,13 @@ MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra proces
  ------------------------------------------
  EintNadd(DFT)                                 -6.194157E-001
  EintNadd(HF)                                  -6.194155E-001
- EintNadd(1-RDM linear)                         1.114976E-010
- EintNadd(1-RDM quadratic)                      2.724286E-011
- EintNadd(direct ring)                          2.045104E-001
- EintNadd(SOSEX)                               -2.705179E-002
- EintNadd(3rd order ph)                         1.046157E-001
- EintNadd(total)                               -3.373412E-001
+ EintNadd(1-RDM linear)                         1.853943E-010
+ EintNadd(1-RDM quadratic)                      5.292342E-011
+ EintNadd(direct ring)                          2.045168E-001
+ EintNadd(SOSEX)                               -2.705389E-002
+ EintNadd(3rd order ph)                         1.046220E-001
+ EintNadd(total)                               -3.373306E-001
 
 0
-% Job finished at Fri Aug 14 21:00:17 UTC 2026
-% Total wall clock time [hours]: 0.112
+% Job finished at Sun Dec 27 11:34:26 UTC 2026
+% Total wall clock time [hours]: 0.197

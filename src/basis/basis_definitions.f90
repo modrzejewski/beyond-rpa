@@ -112,8 +112,9 @@ module basis_definitions
       !   Rc      : (Xc, Yc, Zc) coordinates of atom c from AtomCoords.
       !
       ! Scalars:
-      !   SpherAO          : True if spherical AOs are preferred, but parameters for both spherical
-      !                      and Cartesian AOs are present in this structure.
+      !   SpherAO          : Deprecated. Only the spherical AO path (SpherAO=.true.) is supported.
+      !                      Parameters for both spherical and Cartesian AOs are present in this
+      !                      structure.
       !   NShellParams     : Total number of unique shell parameter sets. Using atom-specific basis
       !                      assignments can result in different basis sets for atoms of the same
       !                      element, increasing this number.

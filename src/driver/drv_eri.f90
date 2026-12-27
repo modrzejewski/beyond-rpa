@@ -9,6 +9,7 @@ module drv_eri
       use TwoStepCholesky
       use TensorHypercontraction
       use display
+      use string
 
       implicit none
 
@@ -32,7 +33,8 @@ contains
             logical :: PostSCF_THC
             logical :: RequiresFullCholesky
             logical :: RequiresTHC
-            
+            real(F64), parameter :: QRThreshTol = 1.0E-8_F64
+
             PostSCF_Active = present(RPAParams)
             
             PostSCF_THC = .false.
@@ -69,6 +71,23 @@ contains
                   else if (SCFParams%ERI_ALGORITHM == SCF_ERI_THC) then
                         THCParams%QRThreshReduced = -ONE
                   end if
+                  !
+                  ! By default, the atom-local stage uses the tightest active
+                  ! threshold: scf if the SCF uses THC, post-scf otherwise.
+                  ! The global stage cannot recover the points removed by
+                  ! a looser atom-local stage.
+                  !
+                  if (THCParams%QRThreshLocal < ZERO) then
+                        THCParams%QRThreshLocal = THCParams%QRThresh
+                  end if
+                  if (THCParams%LocalPruning .and. &
+                        THCParams%QRThreshLocal > THCParams%QRThresh + QRThreshTol) then
+                        call msg("Invalid THC thresholds: QRThresh local (" // &
+                              str(THCParams%QRThreshLocal,d=1) // ") is looser than " // &
+                              "the active global QRThresh (" // &
+                              str(THCParams%QRThresh,d=1) // ")", MSG_ERROR)
+                        error stop
+                  end if
             end if
 
             if (RequiresFullCholesky) then
@@ -86,14 +105,7 @@ contains
                               THCGrid%Xgp, &
                               THCGrid%NGrid, &
                               THCGrid%NGridReduced, &
-                              THCParams%BeckeGridKind, &
-                              THCParams%PhiSquaredThresh, &
-                              THCParams%QRThresh, &
-                              THCParams%QRThreshReduced, &
-                              THCParams%BlockDim, &
-                              AOBasis, System, &
-                              THCParams%LebedevLmin, &
-                              THCParams%NRadial)
+                              AOBasis, System, THCParams)
                         call thc_Z( &
                               THCGrid%Zgk, &
                               THCGrid%ZgkReduced, &
