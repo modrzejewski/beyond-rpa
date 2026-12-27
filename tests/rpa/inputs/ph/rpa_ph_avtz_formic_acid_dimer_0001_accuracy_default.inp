@@ -1,9 +1,9 @@
 ! test category: fast
 ! Reference values computed with accuracy set to ludicrous:
-! Eint(direct ring) = -1.582738E+000
-! Eint(SOSEX) = 9.969686E-002
-! Eint(3rd order ph) = -6.034784E-001
-! Eint(total) = 4.567230E-001
+! Eint(direct ring) = -1.582751E+000
+! Eint(SOSEX) = 9.970213E-002
+! Eint(3rd order ph) = -6.034891E-001
+! Eint(total) = 4.567044E-001
 
 jobtype uks rpa
 basis aug-cc-pVTZ
