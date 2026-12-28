@@ -1,21 +1,13 @@
 """
-Two-Stage Local/Global Cholesky THC Grid Pruning Test Suite for beyond-rpa.
+Test that atom-local pruning of the THC grid does not change the energies.
 
-This module functions simultaneously as an automated pytest suite and a manual
-standalone debugging script.
+Dimers: interaction energies with pruning on and off are compared with the
+same accurate reference (accuracy ludicrous). If only "on" fails, the error
+comes from local pruning. If both fail, it comes from elsewhere.
 
-It validates two-stage local/global Cholesky THC grid pruning (LocalPruning true)
-and single-stage global-only Cholesky pruning (LocalPruning false):
-1. Single-atom invariance (NAtoms == 1): verifies that the local stage is
-   bypassed and produces identical pivot counts and converged HF-THC energy.
-2. Multi-atom dimers (RPA+ph counterpoise interaction energies): verifies that
-   atom-local pre-pruning strictly reduces the parent Becke grid prior to the
-   global stage. Compares the HF and post-SCF RPA+ph interaction energy
-   components, computed at the default accuracy with and without local pruning,
-   against the same reference. The reference values, computed with accuracy set
-   to ludicrous, are in the preamble of each input.
+Single atom: local pruning is skipped, so "on" must reproduce "off".
 
-To run the test suite:
+To run the tests:
 - Pytest Mode: `pytest tests/integrals/test_local_thc_pruning.py [--full]`
 - Standalone Mode: `python tests/integrals/test_local_thc_pruning.py [--full]`
 """
@@ -93,18 +85,18 @@ def run_input(filepath: Path, nthreads: int) -> subprocess.CompletedProcess:
 
 def extract_grid_counts(text: str) -> dict:
     """
-    Parse parent Becke grid size, locally retained count (if local stage ran),
-    and final global pivot count from beyond-rpa stdout.
+    Parse parent Becke grid size, number of points remaining after the local
+    stage (if it ran), and final global pivot count from beyond-rpa stdout.
     """
     counts = {}
     parent_match = re.search(r"^\s*Final grid:\s+(\d+)", text, re.MULTILINE)
     if parent_match:
         counts["parent"] = int(parent_match.group(1))
     local_match = re.search(
-        r"^\s*Retained\s+(\d+)\s+of\s+(\d+)\s+points", text, re.MULTILINE
+        r"^\s*Discarded\s+(\d+)\s+of\s+(\d+)\s+points", text, re.MULTILINE
     )
     if local_match:
-        counts["local"] = int(local_match.group(1))
+        counts["local"] = int(local_match.group(2)) - int(local_match.group(1))
     final_match = re.search(
         r"^\s*Rank-revealing decomposition converged with\s+(\d+)\s+pivots",
         text,
@@ -278,9 +270,9 @@ if __name__ == "__main__":
 
     print(f"\nNumber of threads: {nthreads}")
     print("\nTolerances:")
-    print(f"  single-atom bypass (E(HF)):     {TOLERANCE_SINGLE_ATOM:.1e} Eh")
+    print(f"  single atom (E(HF)): {TOLERANCE_SINGLE_ATOM:.1e} Eh")
     print(
-        f"  dimer RPA+ph (" + ", ".join(INTERACTION_TERMS) + f"): "
+        f"  dimers (" + ", ".join(INTERACTION_TERMS) + f"): "
         f"{TOLERANCE_INTERACTION:.1e} kcal/mol"
     )
 
@@ -297,7 +289,7 @@ if __name__ == "__main__":
         if not args.full and not utils.is_fast_test(local_f):
             continue
         title = local_f.stem.rsplit("_local", 1)[0]
-        print(f"Running {title}... ", end="", flush=True)
+        print(f"Running {title} (reference: pruning off)... ", end="", flush=True)
         start_time = time.time()
         res_local = run_input(local_f, nthreads)
         res_global = run_input(global_f, nthreads)
@@ -309,14 +301,14 @@ if __name__ == "__main__":
         print(f"done ({elapsed:.2f}s)")
         e_local = extract_scf_energy(res_local.stdout)
         e_global = extract_scf_energy(res_global.stdout)
-        print(table_row("E(HF)", "on/off", "Eh", e_global, e_local, TOLERANCE_SINGLE_ATOM))
+        print(table_row("E(HF)", "on", "Eh", e_global, e_local, TOLERANCE_SINGLE_ATOM))
         print("-" * width)
 
     for local_f, global_f in get_dimer_pairs():
         if not args.full and not utils.is_fast_test(local_f):
             continue
         title = local_f.stem.rsplit("_local", 1)[0]
-        print(f"Running {title}... ", end="", flush=True)
+        print(f"Running {title} (reference: accuracy ludicrous)... ", end="", flush=True)
         start_time = time.time()
         res_local = run_input(local_f, nthreads)
         res_global = run_input(global_f, nthreads)

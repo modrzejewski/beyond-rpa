@@ -42,6 +42,7 @@ post_build_target = custom_target('post_build_tasks',
     launcher_cmd, intel_caf_config, compiler_cmd,
     '@OUTPUT@',
   ],
+  depend_files : files('src/LauncherScript.py'),
   build_by_default : true,
 )
 

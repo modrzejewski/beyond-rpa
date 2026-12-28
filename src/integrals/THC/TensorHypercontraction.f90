@@ -933,10 +933,10 @@ contains
             call msg("QR relative pivot threshold Eps=" // str(QRThreshLocal, d=1))
             call msg("Cholesky absolute pivot threshold Eps**2=" &
                   // str(PivotThresh, d=1))
-            call msg("Retained " // str(NGridLocal) // " of " // str(NGrid) &
-                  // " points (" // str(Percentage) // "% pruned)")
+            call msg("Discarded " // str(NGrid - NGridLocal) // " of " &
+                  // str(NGrid) // " points (" // str(Percentage) // "%)")
             call msg("Average " // str(NGridLocal / NAtoms) &
-                  // " points per atom")
+                  // " remaining points per atom")
             call msg("Local pruning completed in " // str(t_Local, d=1) &
                   // " seconds")
             NGrid = NGridLocal
