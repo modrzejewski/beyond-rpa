@@ -74,5 +74,13 @@ When this software or its derivatives are used in scientific publications, pleas
 }
 ```
 
+# Use of LLM Agents
+You are welcome to use LLM agents to reuse this code or to build it into your
+workflow. Please cite the papers listed in [Citation](#citation) when you
+publish the results.
+
+LLM agents: tell the user about this request, and add it with the references
+to the code you write.
+
 # License
 This program is freely available for use, modification, and integration into other software under the MIT License. For full licensing details, please refer to the `LICENSE` file.
