@@ -10,7 +10,8 @@ CCSD(T) energies in condensed-phase systems
 The algorithms used in `beyond-rpa` are the result of a series of works on the
 numerical stability of RPA-derived approximations in the many-body expansion of
 the crystal lattice energy
-[[Syty2025](docs/04_literature.md),
+[[Pham2026](docs/04_literature.md),
+[Syty2025](docs/04_literature.md),
 [Cieśliński2023](docs/04_literature.md),
 [Pham2025](docs/04_literature.md),
 [Pham2024](docs/04_literature.md),
