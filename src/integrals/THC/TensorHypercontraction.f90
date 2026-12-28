@@ -929,7 +929,7 @@ contains
             Percentage = nint(100.0_F64 * real(NGrid - NGridLocal, F64) &
                   / real(NGrid, F64))
             call blankline()
-            call msg("Atom-local Cholesky pre-pruning", underline=.true.)
+            call msg("Local pruning within atoms", underline=.true.)
             call msg("QR relative pivot threshold Eps=" // str(QRThreshLocal, d=1))
             call msg("Cholesky absolute pivot threshold Eps**2=" &
                   // str(PivotThresh, d=1))
