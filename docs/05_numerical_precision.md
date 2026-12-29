@@ -41,6 +41,7 @@ The `thc` block sets the THC parameters. Every keyword is optional. In an SCF-on
 | `LebedevLmin {order}` | Minimum Lebedev order of every radial shell of the parent grid, given as the degree of the spherical harmonics integrated exactly. If absent, the orders of the selected grid are used. |
 | `PhiSquaredThresh {value}` | A point is discarded when every basis function satisfies \|φ(r)\|² ≤ `{value}` there. |
 | `BlockDim {n}` | Number of Cholesky vectors per macro iteration of the point selection. |
+| `MaxNTentative {n}` | Maximum number of candidate points whose residuals are evaluated at once in the point selection. |
 
 The `accuracy` levels `default` and `ludicrous` overwrite both `QRThresh` values. Use `accuracy custom` to keep the thresholds given in the `thc` block.
 

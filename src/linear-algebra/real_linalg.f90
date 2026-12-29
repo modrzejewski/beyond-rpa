@@ -1108,16 +1108,16 @@ contains
             !
             ! Compute C(1:m, 1:n) <- alpha*A(1:k, 1:m)**T B(1:k, 1:n) + beta*C(1:m, 1:n)
             !
-            real(F64), dimension(ldc, *), intent(out) :: c
-            integer, intent(in)                       :: ldc
-            real(F64), dimension(lda, *), intent(in)  :: a
-            integer, intent(in)                       :: lda
-            real(F64), dimension(ldb, *), intent(in)  :: b
-            integer, intent(in)                       :: ldb
-            integer, intent(in)                       :: m
-            integer, intent(in)                       :: n
-            integer, intent(in)                       :: k
-            real(F64), optional, intent(in)           :: alpha, beta
+            real(F64), dimension(ldc, *), intent(inout) :: c
+            integer, intent(in)                         :: ldc
+            real(F64), dimension(lda, *), intent(in)    :: a
+            integer, intent(in)                         :: lda
+            real(F64), dimension(ldb, *), intent(in)    :: b
+            integer, intent(in)                         :: ldb
+            integer, intent(in)                         :: m
+            integer, intent(in)                         :: n
+            integer, intent(in)                         :: k
+            real(F64), optional, intent(in)             :: alpha, beta
             
             real(F64), parameter :: alpha_default = 1.0_F64
             real(F64), parameter :: beta_default = 0.0_F64
@@ -1262,17 +1262,17 @@ contains
             !
             ! Compute C(1:m, 1:n) <- alpha*A(1:m, 1:k) B(1:k, 1:n) + beta*C(1:m, 1:n)
             !
-            real(F64), dimension(ldc, *), intent(out) :: c
-            integer, intent(in)                       :: ldc
-            real(F64), dimension(lda, *), intent(in)  :: a
-            integer, intent(in)                       :: lda
-            real(F64), dimension(ldb, *), intent(in)  :: b
-            integer, intent(in)                       :: ldb
-            integer, intent(in)                       :: m
-            integer, intent(in)                       :: n
-            integer, intent(in)                       :: k
-            real(F64), optional, intent(in)           :: alpha
-            real(F64), optional, intent(in)           :: beta
+            real(F64), dimension(ldc, *), intent(inout) :: c
+            integer, intent(in)                         :: ldc
+            real(F64), dimension(lda, *), intent(in)    :: a
+            integer, intent(in)                         :: lda
+            real(F64), dimension(ldb, *), intent(in)    :: b
+            integer, intent(in)                         :: ldb
+            integer, intent(in)                         :: m
+            integer, intent(in)                         :: n
+            integer, intent(in)                         :: k
+            real(F64), optional, intent(in)             :: alpha
+            real(F64), optional, intent(in)             :: beta
             
             real(F64) :: alpha0, beta0
             external :: dgemm
@@ -1409,17 +1409,17 @@ contains
             !
             ! Compute C(1:m, 1:n) <- alpha * A(1:m, 1:k) B(1:k, 1:n)**T + beta * C(1:m,1:n)
             !
-            real(F64), dimension(ldc, *), intent(out) :: c
-            integer, intent(in)                       :: ldc
-            real(F64), dimension(lda, *), intent(in)  :: a
-            integer, intent(in)                       :: lda
-            real(F64), dimension(ldb, *), intent(in)  :: b
-            integer, intent(in)                       :: ldb
-            integer, intent(in)                       :: m
-            integer, intent(in)                       :: n
-            integer, intent(in)                       :: k
-            real(F64), optional, intent(in)           :: alpha
-            real(F64), optional, intent(in)           :: beta
+            real(F64), dimension(ldc, *), intent(inout) :: c
+            integer, intent(in)                         :: ldc
+            real(F64), dimension(lda, *), intent(in)    :: a
+            integer, intent(in)                         :: lda
+            real(F64), dimension(ldb, *), intent(in)    :: b
+            integer, intent(in)                         :: ldb
+            integer, intent(in)                         :: m
+            integer, intent(in)                         :: n
+            integer, intent(in)                         :: k
+            real(F64), optional, intent(in)             :: alpha
+            real(F64), optional, intent(in)             :: beta
             
             real(F64) :: alpha0, beta0
             external :: dgemm
