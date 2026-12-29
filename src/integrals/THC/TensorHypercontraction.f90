@@ -383,7 +383,7 @@ contains
             !
             call thc_Chol_Pivots(X, Y, Z, NGrid, NGridReduced, AOBasis, &
                   THCParams%QRThresh, THCParams%QRThreshReduced, &
-                  THCParams%BlockDim)
+                  THCParams%BlockDim, THCParams%MaxNTentative)
             allocate(Xgp(NGrid, NAO))
             call gridfunc_Orbitals(Xgp, X, Y, Z, NGrid, NAO, AOBasis)
             call thc_normalize_Xgp(Xgp)
@@ -1020,7 +1020,7 @@ contains
 
 
       subroutine thc_Chol_Pivots(X, Y, Z, NGrid, NGridReduced, AOBasis, QRThresh, &
-            QRThreshReduced, BlockDim)
+            QRThreshReduced, BlockDim, MaxNTentative)
             !
             ! Perform grid pruning by the Cholesky decomposition of
             !
@@ -1061,6 +1061,7 @@ contains
             real(F64), intent(in)                               :: QRThresh
             real(F64), intent(in)                               :: QRThreshReduced
             integer, intent(in)                                 :: BlockDim
+            integer, intent(in)                                 :: MaxNTentative
 
             integer :: NPivots, NCandidates, NAO, NPivotsReduced
             real(F64) :: PivotThresh, PivotThreshReduced
@@ -1092,6 +1093,8 @@ contains
                   call msg("QR relative pivot threshold Eps=" // str(QRThresh,d=1))
                   if (QRThreshReduced > ZERO) call msg("QR relative pivot threshold (reduced grid) Eps=" // str(QRThreshReduced,d=1))
                   call msg("Block dimension: " // str(BlockDim) // " Cholesky vectors per macro iteration")
+                  call msg("Max number of tentative pivots processed at once: " // &
+                        str(MaxNTentative))
                   call msg("Starting from Becke grid composed of " // str(NGrid) // " points")
                   !
                   ! Due to normalization of Xgp, the initial diagonals are exactly equal to 1.0.
@@ -1147,7 +1150,7 @@ contains
                         MaxJ = min(BlockDim, size(XhJ)-NPivots)
                         call clock_start(timer_NextBlock)
                         call thc_Chol_NextBlock(V, XhJ, YhJ, ZhJ, J, NPivotsReduced, D, X, Y, Z, NPivots, Xgp, &
-                              NCandidates, BlockDim, PivotThresh, PivotThreshReduced, NAO, MaxJ)
+                              NCandidates, BlockDim, MaxNTentative, PivotThresh, PivotThreshReduced, NAO, MaxJ)
                         t_NextBlock = t_NextBlock + clock_readwall(timer_NextBlock)
                         NPivots = NPivots + J
                         MemoryMB = (storage_size(Xgp,kind=I64)*(NCandidates*NAO+NCandidates*NPivots)) &
@@ -1219,8 +1222,23 @@ contains
 
 
       subroutine thc_Chol_NextBlock(V, XhJ, YhJ, ZhJ, J, NPivotsReduced, D, X, Y, Z, NPivots, Xgp, &
-            NCandidates, BlockDim, PivotThresh, PivotThreshReduced, NAO, MaxJ)
-
+            NCandidates, BlockDim, MaxNTentative, PivotThresh, PivotThreshReduced, NAO, MaxJ)
+            !
+            ! Generate a block of J <= MaxJ Cholesky vectors of
+            !
+            ! R(g,h) = S(g,h) - Sum(k) L(k,g)*L(k,h)
+            !
+            ! The pivot hJ is the candidate with the largest diagonal
+            ! D(g) = R(g,g). The rows R(:,h) are computed in advance for
+            ! a panel of tentative pivots: the candidates with the largest
+            ! D at the time the panel is opened. A single matrix
+            ! multiplication per stored block subtracts the existing
+            ! Cholesky vectors from all rows of the panel.
+            !
+            ! A row is used only if its point becomes the pivot, so
+            ! the sequence of pivots does not depend on MaxNTentative.
+            ! The panel is closed when the pivot is outside of it.
+            !
             type(TCompressedVecs), dimension(:), intent(inout)          :: V
             real(F64), dimension(:), intent(inout)                      :: XhJ
             real(F64), dimension(:), intent(inout)                      :: YhJ
@@ -1235,15 +1253,17 @@ contains
             real(F64), dimension(NCandidates, NAO), intent(in)          :: Xgp
             integer, intent(in)                                         :: NCandidates
             integer, intent(in)                                         :: BlockDim
+            integer, intent(in)                                         :: MaxNTentative
             real(F64), intent(in)                                       :: PivotThresh
             real(F64), intent(in)                                       :: PivotThreshReduced
             integer, intent(in)                                         :: NAO
             integer, intent(in)                                         :: MaxJ
 
-            integer :: k, hJ
+            integer :: k, t, g, hJ, NTentative, J0
             real(F64) :: DhJ
             integer :: b, NBlocks, CurrentBlock
-            real(F64), dimension(:), allocatable :: XphJ, LJ
+            real(F64), dimension(:, :), allocatable :: RgT, XTp, LJT
+            integer, dimension(:), allocatable :: Tentative, CandidateToTentative
             !
             ! Allocate storage space for the next block of Cholesky vectors
             !
@@ -1254,17 +1274,66 @@ contains
                   error stop
             end if
             allocate(V(CurrentBlock)%L(BlockDim, NCandidates))
-            allocate(XphJ(NAO))
-            allocate(LJ(NCandidates))
+            allocate(RgT(NCandidates, MaxNTentative))
+            allocate(XTp(MaxNTentative, NAO))
+            allocate(LJT(BlockDim, MaxNTentative))
+            allocate(Tentative(MaxNTentative))
+            !
+            ! CandidateToTentative(g) is the position of candidate g in
+            ! Tentative, zero if g is not a tentative pivot.
+            !
+            allocate(CandidateToTentative(NCandidates))
             !
             ! J is the counter of Cholesky vectors
             ! in the new block
             !
             J = 0
-            do k = 1, MaxJ
-                  hJ = maxloc(D, dim=1)
-                  DhJ = D(hJ)
-                  if (DhJ > PivotThresh) then
+            do while (J < MaxJ)
+                  call thc_Chol_TentativePivots(Tentative, NTentative, D, &
+                        min(MaxNTentative, MaxJ-J), PivotThresh)
+                  if (NTentative == 0) exit
+                  J0 = J
+                  !
+                  ! RgT(g,t) <- S(g,Tentative(t)), g is arbitrary
+                  !
+                  do t = 1, NTentative
+                        XTp(t, :) = Xgp(Tentative(t), :)
+                  end do
+                  call real_abT_x(RgT, NCandidates, Xgp, NCandidates, XTp, &
+                        MaxNTentative, NCandidates, NTentative, NAO)
+                  !$omp parallel do private(t)
+                  do t = 1, NTentative
+                        RgT(:, t) = RgT(:, t)**2
+                  end do
+                  !$omp end parallel do
+                  !
+                  ! Subtract the contribution of the existing Cholesky vectors
+                  !
+                  ! RgT(g,t) <- RgT(g,t) - Sum(k=1,NPivots+J0) L(k,g)*L(k,Tentative(t))
+                  !
+                  do b = 1, NBlocks
+                        do t = 1, NTentative
+                              LJT(:, t) = V(b)%L(:, Tentative(t))
+                        end do
+                        call real_aTb_x(RgT, NCandidates, V(b)%L, BlockDim, LJT, BlockDim, &
+                              NCandidates, NTentative, BlockDim, alpha=-ONE, beta=ONE)
+                  end do
+                  if (J0 > 0) then
+                        do t = 1, NTentative
+                              LJT(1:J0, t) = V(CurrentBlock)%L(1:J0, Tentative(t))
+                        end do
+                        call real_aTb_x(RgT, NCandidates, V(CurrentBlock)%L, BlockDim, &
+                              LJT, BlockDim, NCandidates, NTentative, J0, alpha=-ONE, beta=ONE)
+                  end if
+                  CandidateToTentative = 0
+                  do t = 1, NTentative
+                        CandidateToTentative(Tentative(t)) = t
+                  end do
+                  do k = 1, NTentative
+                        hJ = maxloc(D, dim=1)
+                        DhJ = D(hJ)
+                        t = CandidateToTentative(hJ)
+                        if (DhJ <= PivotThresh .or. t == 0) exit
                         J = J + 1
                         if (DhJ > PivotThreshReduced) then
                               NPivotsReduced = NPivots + J
@@ -1276,42 +1345,57 @@ contains
                         YhJ(NPivots+J) = Y(hJ)
                         ZhJ(NPivots+J) = Z(hJ)
                         !
-                        ! LJ(g) <- S(g,hJ), g is arbitrary
+                        ! Cholesky vector J and the new diagonal
                         !
-                        XphJ = Xgp(hJ, :)
-                        call real_av_x(LJ, Xgp, NCandidates, XphJ, NCandidates, NAO, ONE, ZERO)
-                        LJ(:) = LJ(:)**2
+                        ! L(J,g) <- (RgT(g,t) - Sum(k=J0+1,J-1) L(k,g)*L(k,hJ)) / Sqrt(D(hJ))
+                        ! D(g) <- D(g) - L(J,g)**2
                         !
-                        ! Subtract the contribution of the Cholesky vectors from
-                        ! the previous blocks
+                        ! RgT(g,t) includes the vectors which existed when the panel
+                        ! was opened. The sum subtracts the vectors generated since then.
                         !
-                        ! LJ(g) <- LJ(g) - Sum(k=1,NPivots) L(k,g)*L(k,hJ)
-                        !
-                        do b = 1, NBlocks
-                              call real_aTv_x(LJ, V(b)%L, BlockDim, V(b)%L(:, hJ), &
-                                    BlockDim, NCandidates, -ONE, ONE)
-                        end do
-                        !
-                        ! Subract the contribution of the Cholesky Vectors
-                        ! from the current block
-                        !
-                        ! LJ(g) <- LJ(g) - Sum(k=1,J-1) L(NPivots+k,g)*L(NPivots+k,hJ)
-                        !
-                        if (J > 1) then
-                              call real_aTv_x(LJ, V(CurrentBlock)%L, BlockDim, V(CurrentBlock)%L(:, hJ), &
-                                    J-1, NCandidates, -ONE, ONE)
-                        end if
-                        LJ(:) = LJ(:) / Sqrt(DhJ)
-                        V(CurrentBlock)%L(J, :) = LJ
-                        !
-                        ! D(g) <- D(g) - L(g,J)*L(g,J)
-                        !
-                        D(:) = D(:) - LJ(:)**2
-                  else
-                        exit
-                  end if
+                        associate ( &
+                              L => V(CurrentBlock)%L &
+                              )
+                              !$omp parallel do private(g)
+                              do g = 1, NCandidates
+                                    L(J, g) = (RgT(g, t) - dot_product(L(J0+1:J-1, g), &
+                                          L(J0+1:J-1, hJ))) / Sqrt(DhJ)
+                                    D(g) = D(g) - L(J, g)**2
+                              end do
+                              !$omp end parallel do
+                        end associate
+                        CandidateToTentative(hJ) = 0
+                  end do
             end do
       end subroutine thc_Chol_NextBlock
+
+
+      subroutine thc_Chol_TentativePivots(Tentative, NTentative, D, MaxNTentative, PivotThresh)
+            !
+            ! Select at most MaxNTentative candidates with the largest residual
+            ! diagonals D(g) > PivotThresh, in decreasing order of D.
+            ! Equal diagonals are ordered by the index, as in maxloc,
+            ! so that the first element is the next pivot.
+            !
+            integer, dimension(:), intent(out)  :: Tentative
+            integer, intent(out)                :: NTentative
+            real(F64), dimension(:), intent(in) :: D
+            integer, intent(in)                 :: MaxNTentative
+            real(F64), intent(in)               :: PivotThresh
+
+            real(F64), dimension(:), allocatable :: DWork
+            integer :: t, h
+
+            allocate(DWork, source=D)
+            NTentative = 0
+            do t = 1, MaxNTentative
+                  h = maxloc(DWork, dim=1)
+                  if (DWork(h) <= PivotThresh) exit
+                  NTentative = NTentative + 1
+                  Tentative(NTentative) = h
+                  DWork(h) = -ONE
+            end do
+      end subroutine thc_Chol_TentativePivots
 
 
       subroutine thc_Chol_Compress(Dmax, X, Y, Z, D, V, NCandidates, NPivots, BlockDim, PivotThresh)

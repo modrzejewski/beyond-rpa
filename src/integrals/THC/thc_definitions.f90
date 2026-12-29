@@ -81,6 +81,11 @@ module thc_definitions
             real(F64) :: QRThresh = 1.0E-4_F64
             real(F64) :: QRThreshReduced = 1.0E-3_F64
             integer   :: BlockDim = 500
+            !
+            ! Maximum number of tentative pivots of the molecular Cholesky
+            ! loop whose residual rows are computed at once
+            !
+            integer   :: MaxNTentative = 128
             logical   :: QuadraticMemory = .true.
             !
             ! PhiSquaredThresh controls the removal of THC grid points where
@@ -237,6 +242,13 @@ contains
                         error stop
                   end if
                   THCParams%BlockDim = i
+            case ("MAXNTENTATIVE")
+                  read(val, *) i
+                  if (i <= 0) then
+                        call msg("MaxNTentative must be positive", MSG_ERROR)
+                        error stop
+                  end if
+                  THCParams%MaxNTentative = i
             case ("LEBEDEVLMIN")
                   read(val, *) i
                   if (i <= 0) then
