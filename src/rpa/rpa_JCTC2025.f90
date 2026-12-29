@@ -279,48 +279,6 @@ contains
       end subroutine rpa_JCTC2025_MaxVabab
 
       
-      subroutine rpa_JCTC2025_PackTransfMatrices(PQaxki, PQaxkiLoc, PQAxkiNum, i, &
-            PNOData, PNOTransform, NOcc, NVirt)
-            
-            real(F64), dimension(:, :), intent(out)                         :: PQaxki
-            integer, dimension(:), intent(out)                              :: PQaxkiLoc
-            integer, dimension(:), intent(out)                              :: PQaxkiNum
-            integer, intent(in)                                             :: i
-            integer, dimension(:, :, :), intent(in)                         :: PNOData
-            type(TPNOTransform), dimension(:), intent(in)                   :: PNOTransform
-            integer, intent(in)                                             :: NOcc
-            integer, intent(in)                                             :: NVirt
-
-            integer :: ki0, ki1, ki, k
-            integer :: Nx
-
-            PQaxkiLoc = -1
-            PQaxkiNum = 0
-            ki0 = 1
-            do k = 1, NOcc
-                  Nx = PNOData(PNO_NVIRT, k, i)
-                  if (Nx > 0) then
-                        ki1 = ki0 + 2 * Nx - 1
-                        ki  = PNOData(PNO_PAIR_INDEX, k, i)
-                        call store_PQxaki(PQaxki(:, ki0:ki1), PNOTransform(ki)%TaxPNO, NVirt, Nx)
-                        PQaxkiLoc(k) = ki0
-                        PQaxkiNum(k) = Nx
-                        ki0 = ki0 + 2 * Nx
-                  end if
-            end do
-            
-      contains
-
-            subroutine store_PQxaki(PQaxki, Tax, NVirt, Nx)
-                  integer, intent(in)                            :: NVirt, Nx
-                  real(F64), dimension(NVirt, 2*Nx), intent(out) :: PQaxki
-                  real(F64), dimension(NVirt, 2*Nx), intent(in)  :: Tax
-
-                  PQaxki(:, :) = Tax(:, :)
-            end subroutine store_PQxaki
-      end subroutine rpa_JCTC2025_PackTransfMatrices
-
-
       subroutine rpa_JCTC2025_Gaibj_Gabij_v2(EcRPA, Ec1b, Ec2bcd, Ec2ghij, &
             PNOData, PNOTransform, Xgi, Yga, Zgk, RPAParams, MaxVabab, &
             MaxNVirtPNO, NVirt, NOcc, NGridTHC, NCholesky, &
@@ -345,16 +303,11 @@ contains
             real(F64), dimension(:), allocatable :: Wg
             real(F64), dimension(:, :), allocatable :: Wga, Wgb, YXgai
             real(F64), dimension(:), allocatable :: ZXXkij, ZXXgij
-            integer :: SumNVirtPNOkj
             integer :: a, b, i, j, k
-            real(F64), dimension(:, :), allocatable :: PQax_kj
-            real(F64), dimension(:, :), allocatable :: PQax_ki
             real(F64), dimension(:, :), allocatable :: Gab_2bcd, Gab_2ghij
-            integer, dimension(:), allocatable :: PQaxkjLoc, PQaxkjNum
-            integer, dimension(:), allocatable :: PQaxkiLoc, PQaxkiNum
             real(F64), dimension(:, :), allocatable :: S_jk_ki, S_jk_ik, S_kj_ki, S_kj_ik
             real(F64), dimension(:, :), allocatable :: QS_jk_ki, QS_jk_ik, QS_kj_ki, QS_kj_ik, QS
-            integer :: Nkj, Nki, kj0, kj1, ki0, ki1, Nij, ij0, ij1
+            integer :: Nkj, Nki, Nij, kj, ki, ij
             real(F64) :: Weight, S1b, S1a
             real(F64) :: S2ghij, S2bcd
             type(TClock) :: timer, timer_Job
@@ -366,14 +319,8 @@ contains
             allocate(ZYXkbj(NCholesky, NVirt))
             allocate(ZYXgbj(NGridTHC, NVirt))
             allocate(YXgai(NGridTHC, NVirt))
-            allocate(PQax_kj(NVirt, 2*MaxNVirtPNO*NOcc))
-            allocate(PQax_ki(NVirt, 2*MaxNVirtPNO*NOcc))
             allocate(Gab_2bcd(NVirt, NVirt))
             allocate(Gab_2ghij(NVirt, NVirt))
-            allocate(PQaxkjLoc(NOcc))
-            allocate(PQaxkjNum(NOcc))
-            allocate(PQaxkiLoc(NOcc))
-            allocate(PQaxkiNum(NOcc))
             allocate(ZXXgij(NGridTHC))
             allocate(ZXXkij(NCholesky))
             allocate(Wg(NGridTHC))
@@ -408,9 +355,6 @@ contains
             call clock_start(timer_Job)
             call blankline()
             do j = 1, NOcc
-                  call rpa_JCTC2025_PackTransfMatrices(PQax_kj, PQaxkjLoc, PQAxkjNum, j, &
-                        PNOData, PNOTransform, NOcc, NVirt)
-                  SumNVirtPNOkj = sum(PQaxkjNum)
                   call clock_start(timer)
                   !$omp parallel do private(b)
                   do b = 1, NVirt
@@ -423,12 +367,7 @@ contains
                   do i = j, NOcc
                         if (i /= j) then
                               Weight = TWO
-                              call rpa_JCTC2025_PackTransfMatrices(PQax_ki, PQaxkiLoc, PQaxkiNum, i, &
-                                    PNOData, PNOTransform, NOcc, NVirt)
                         else
-                              PQax_ki = PQax_kj
-                              PQaxkiLoc = PQaxkjLoc
-                              PQaxkiNum = PQaxkjNum
                               Weight = ONE
                         end if
                         !
@@ -461,12 +400,11 @@ contains
                         !$omp end parallel do
                         t_ZYX = t_ZYX + clock_readwall(timer)
                         call clock_start(timer)
-                        Nij = PQaxkjNum(i)
+                        Nij = PNOData(PNO_NVIRT, i, j)
                         if (Nij > 0) then
-                              ij0 = PQaxkjLoc(i)
-                              ij1 = PQaxkjLoc(i) + 2*Nij - 1
+                              ij = PNOData(PNO_PAIR_INDEX, i, j)
                               call rpa_JCTC2025_S1ab(S1a, S1b, Wga, Wgb, &
-                                    PQax_kj(:, ij0:ij1), YXgai, ZYXgbj, &
+                                    PNOTransform(ij)%TaxPNO, YXgai, ZYXgbj, &
                                     NVirt, NGridTHC, Nij)
                               Ec1b = Ec1b - TWO * Weight * S1b
                               EcRPA = EcRPA + TWO * Weight * S1a
@@ -476,19 +414,17 @@ contains
                         Gab_2bcd = ZERO
                         Gab_2ghij = ZERO
                         do k = 1, NOcc
-                              Nkj = PQaxkjNum(k)
-                              Nki = PQaxkiNum(k)
+                              Nkj = PNOData(PNO_NVIRT, k, j)
+                              Nki = PNOData(PNO_NVIRT, k, i)
                               if (Nkj*Nki > 0) then
-                                    kj0 = PQaxkjLoc(k)
-                                    kj1 = PQaxkjLoc(k) + 2*Nkj - 1
-                                    ki0 = PQaxkiLoc(k)
-                                    ki1 = PQaxkiLoc(k) + 2*Nki - 1
+                                    kj = PNOData(PNO_PAIR_INDEX, k, j)
+                                    ki = PNOData(PNO_PAIR_INDEX, k, i)
                                     call rpa_JCTC2025_phRPA_Gab_jik( &
                                           Gab_2bcd, Gab_2ghij, &
                                           S_jk_ki, S_jk_ik, S_kj_ki, S_kj_ik, &
                                           QS_jk_ki, QS_jk_ik, QS_kj_ki, QS_kj_ik, QS, &
                                           j, i, k, &
-                                          PQax_kj(:, kj0:kj1), PQax_ki(:, ki0:ki1), &
+                                          PNOTransform(kj)%TaxPNO, PNOTransform(ki)%TaxPNO, &
                                           Nkj, Nki, NVirt, GabijContrib)
                               end if
                         end do
