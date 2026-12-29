@@ -1259,7 +1259,7 @@ contains
             integer, intent(in)                                         :: NAO
             integer, intent(in)                                         :: MaxJ
 
-            integer :: k, t, hJ, NTentative, J0
+            integer :: k, t, g, hJ, NTentative, J0
             real(F64) :: DhJ
             integer :: b, NBlocks, CurrentBlock
             real(F64), dimension(:, :), allocatable :: RgT, XTp, LJT
@@ -1283,7 +1283,6 @@ contains
             ! Tentative, zero if g is not a tentative pivot.
             !
             allocate(CandidateToTentative(NCandidates))
-            CandidateToTentative = 0
             !
             ! J is the counter of Cholesky vectors
             ! in the new block
@@ -1326,6 +1325,7 @@ contains
                         call real_aTb_x(RgT, NCandidates, V(CurrentBlock)%L, BlockDim, &
                               LJT, BlockDim, NCandidates, NTentative, J0, alpha=-ONE, beta=ONE)
                   end if
+                  CandidateToTentative = 0
                   do t = 1, NTentative
                         CandidateToTentative(Tentative(t)) = t
                   end do
@@ -1345,26 +1345,26 @@ contains
                         YhJ(NPivots+J) = Y(hJ)
                         ZhJ(NPivots+J) = Z(hJ)
                         !
-                        ! Subtract the contribution of the Cholesky vectors
-                        ! generated after the panel was opened
+                        ! Cholesky vector J and the new diagonal
                         !
-                        ! RgT(g,t) <- RgT(g,t) - Sum(k=J0+1,J-1) L(NPivots+k,g)*L(NPivots+k,hJ)
+                        ! L(J,g) <- (RgT(g,t) - Sum(k=J0+1,J-1) L(k,g)*L(k,hJ)) / Sqrt(D(hJ))
+                        ! D(g) <- D(g) - L(J,g)**2
                         !
-                        if (J-1 > J0) then
-                              call real_aTv_x(RgT(:, t), V(CurrentBlock)%L(J0+1, 1), &
-                                    BlockDim, V(CurrentBlock)%L(J0+1:J-1, hJ), &
-                                    J-1-J0, NCandidates, -ONE, ONE)
-                        end if
-                        RgT(:, t) = RgT(:, t) / Sqrt(DhJ)
-                        V(CurrentBlock)%L(J, :) = RgT(:, t)
+                        ! RgT(g,t) includes the vectors which existed when the panel
+                        ! was opened. The sum subtracts the vectors generated since then.
                         !
-                        ! D(g) <- D(g) - L(g,J)*L(g,J)
-                        !
-                        D(:) = D(:) - RgT(:, t)**2
+                        associate ( &
+                              L => V(CurrentBlock)%L &
+                              )
+                              !$omp parallel do private(g)
+                              do g = 1, NCandidates
+                                    L(J, g) = (RgT(g, t) - dot_product(L(J0+1:J-1, g), &
+                                          L(J0+1:J-1, hJ))) / Sqrt(DhJ)
+                                    D(g) = D(g) - L(J, g)**2
+                              end do
+                              !$omp end parallel do
+                        end associate
                         CandidateToTentative(hJ) = 0
-                  end do
-                  do t = 1, NTentative
-                        CandidateToTentative(Tentative(t)) = 0
                   end do
             end do
       end subroutine thc_Chol_NextBlock
