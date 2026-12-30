@@ -2161,7 +2161,6 @@ contains
                   RPAParams%T2CutoffSmoothStep, &
                   RPAParams%T2CutoffSteepness, &
                   T2CutoffCommonThresh, &
-                  RPAParams%T2CouplingStrength, &
                   RPAParams%T2AuxOrbitals, &
                   RPAParams%T2AuxNOCutoffThresh, &
                   RPAParams%T2AuxLOCutoffThresh, &
@@ -2214,7 +2213,7 @@ contains
             SmallEigenvalsCutoffT2, GuessNVecsT2, MaxBatchDimT2, &
             T2CutoffThresh, T2CutoffType, T2CutoffSmoothStep, &
             T2CutoffSteepness, T2CutoffCommonThresh, &
-            T2CouplingStrength, T2AuxOrbitals, T2AuxNOCutoffThresh, T2AuxLOCutoffThresh, &
+            T2AuxOrbitals, T2AuxNOCutoffThresh, T2AuxLOCutoffThresh, &
             PT_Order2, PT_Order3, NaturalOrbitals, NVirtNO, &
             RPAParams, AOBasis)
 
@@ -2263,7 +2262,6 @@ contains
             logical, intent(in)                                          :: T2CutoffSmoothStep
             real(F64), intent(in)                                        :: T2CutoffSteepness
             real(F64), intent(inout)                                     :: T2CutoffCommonThresh
-            real(F64), intent(in)                                        :: T2CouplingStrength
             integer, intent(in)                                          :: T2AuxOrbitals
             real(F64), intent(in)                                        :: T2AuxNOCutoffThresh
             real(F64), intent(in)                                        :: T2AuxLOCutoffThresh
@@ -2324,7 +2322,7 @@ contains
                   hHF_ao, NOcc, NVirt, ceiling(GuessNVecsT2*NVecsPiU), &
                   SmallEigenvalsCutoffT2, MaxBatchDimT2, &
                   T2CutoffThresh, T2CutoffType, T2CutoffSmoothStep, T2CutoffSteepness, &
-                  T2CutoffCommonThresh, T2CouplingStrength, T2AuxOrbitals, T2AuxNOCutoffThresh, &
+                  T2CutoffCommonThresh, T2AuxOrbitals, T2AuxNOCutoffThresh, &
                   T2AuxLOCutoffThresh, PT_Order2, PT_Order3, &
                   NaturalOrbitals, NVirtNO, RPAParams, AOBasis)
       end subroutine rpa_THC_Ecorr_1

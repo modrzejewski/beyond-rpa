@@ -3395,9 +3395,6 @@ contains
             call msg("Invalid value of T2CutoffSteepness", MSG_ERROR)
             error stop
          end if
-       case ("T2COUPLINGSTRENGTH")
-         read(val, *) m
-         RPAParams%T2CouplingStrength = m
        case ("MEANFIELDPARTITIONING")
          select case (uppercase(val))
           case ("KS-TYPE", "KS", "KOHN-SHAM", "LINEAR-SWITCHING")

@@ -648,14 +648,16 @@ contains
       end subroutine rpa_CC_T2_v5
 
       
-      subroutine rpa_THC_CC_T2(A, V, EigRPA, NVecsT2, PiUEigenvecs, PiUEigenvals, Rkai, NVecsChol, NOcc, NVirt, &
-            Freqs, FreqWeights, NFreqs, Lambda, OccEnergies, VirtEnergies, SmallEigenvalsCutoffT2, &
-            MaxGuessNVecsT2, MaxBatchDim, T2CutoffThresh, T2CutoffType, T2CutoffSmoothStep, &
+      subroutine rpa_T2_v2027(A, V, EigRPA, NVecsT2, InvOnePlusPiU, Rkai, NVecsChol, NOcc, NVirt, &
+            Freqs, FreqWeights, NFreqs, OccEnergies, VirtEnergies, SmallEigenvalsCutoffT2, &
+            MaxGuessNVecsT2, T2CutoffThresh, T2CutoffType, T2CutoffSmoothStep, &
             T2CutoffSteepness, T2CutoffCommonThresh, RPAParams)
             !
             ! Compute the dominant NVecsT2 eigenvectors and eigenvalues of the double excitation
             ! amplitudes matrix T2 in the direct-ring approximation. Use the non-iterative formula
-            ! based the frequency integral of Chi(Lambda)-Chi(0).
+            ! based the frequency integral of Chi(Lambda=1)-Chi(0).
+            !
+            ! InvOnePlusPiU(:, :, u) = 1/(1+Pi(u))
             !
             integer, intent(in)                                     :: NVecsChol
             integer, intent(in)                                     :: NOcc
@@ -664,18 +666,15 @@ contains
             real(F64), dimension(:, :), allocatable, intent(out)    :: V
             real(F64), dimension(:), allocatable, intent(out)       :: EigRPA
             integer,intent(inout)                                   :: NVecsT2
-            real(F64), dimension(:, :, :), intent(in)               :: PiUEigenvecs
-            real(F64), dimension(:, :), intent(in)                  :: PiUEigenvals
+            real(F64), dimension(:, :, :), intent(in)               :: InvOnePlusPiU
             real(F64), dimension(NVecsChol, NVirt*NOcc), intent(in) :: Rkai
             real(F64), dimension(:), intent(in)                     :: Freqs
             real(F64), dimension(:), intent(in)                     :: FreqWeights
             integer, intent(in)                                     :: NFreqs
-            real(F64), intent(in)                                   :: Lambda
             real(F64), dimension(:), intent(in)                     :: OccEnergies
             real(F64), dimension(:), intent(in)                     :: VirtEnergies
             real(F64), intent(in)                                   :: SmallEigenvalsCutoffT2
             integer, intent(in)                                     :: MaxGuessNVecsT2
-            integer, intent(in)                                     :: MaxBatchDim
             real(F64), intent(in)                                   :: T2CutoffThresh
             integer, intent(in)                                     :: T2CutoffType
             logical, intent(in)                                     :: T2CutoffSmoothStep
@@ -683,18 +682,15 @@ contains
             real(F64), intent(inout)                                :: T2CutoffCommonThresh
             type(TRPAParams), intent(in)                            :: RPAParams
 
-            real(F64),dimension(:,:), allocatable     :: Omega
-            real(F64),dimension(:,:), allocatable     :: IOmega
             real(F64),dimension(:,:), allocatable     :: S
             real(F64),dimension(:,:), allocatable     :: W
             real(F64), dimension(:),allocatable       :: SEigenValues
-            integer                                   :: i, j
-            real(F64),dimension(:,:), allocatable     :: T
-            real(F64), dimension(:,:), allocatable    :: TIT
-            real(F64), dimension(:, :), allocatable :: MTChiRTQ, RChiM, ChiM
-            real(F64), dimension(:), allocatable :: D, Chi
-            integer :: NBatches
-            integer :: q0, q1, Nq
+            integer                                   :: i, j, u
+            real(F64), dimension(:,:), allocatable    :: WQIQW
+            real(F64), dimension(:, :, :), allocatable :: RChiQ, X, XC
+            real(F64), dimension(:, :), allocatable :: Q, ChiQ, RX, C, RChiQW, Y, Chi
+            real(F64), dimension(:), allocatable :: D, InvNorm
+            integer :: ai0, ai1
 
             real(F64), dimension(:), allocatable   :: Anew
             integer :: NVecsT2New, NVecsT2Scaled
@@ -715,31 +711,18 @@ contains
             call msg(lfield("cutoff for linear dependencies", 35) // str(SmallEigenvalsCutoffT2,d=1))
             call msg(lfield("cutoff for eigenvalues", 35) // str(T2CutoffCommonThresh,d=1))
             call msg(lfield("randomized eigendecomposition", 35) // str(GuessNVecsT2) // " guess vectors")
-            !
-            ! Where possible, the matrices will be computed as independent batches
-            ! to save memory. The last batch will have dimension 0 < Nq < MaxBatchDim.
-            !
-            NBatches = GuessNVecsT2 / MaxBatchDim
-            if (modulo(GuessNVecsT2, MaxBatchDim) > 0) NBatches = NBatches + 1
-            !
-            ! Omega <- initial random vectors (computed in batches)
-            !
-            allocate(Omega(Nocc*Nvirt, MaxBatchDim))
-            !
-            ! IOmega <- I*Omega
-            !
-            allocate(IOmega(Nocc*Nvirt, GuessNvecsT2))
             allocate(D(NVirt*NOcc))
-            !
-            ! Working arrays for the rpa_CC_IM subroutine.
-            ! Allocated here to avoid repeated allocation
-            ! inside the loop over batches.
-            !
-            allocate(Chi(NVirt*NOcc))
-            allocate(ChiM(NVirt*NOcc, MaxBatchDim))
-            allocate(RChiM(NVecsChol, MaxBatchDim))
-            allocate(MTChiRTQ(MaxBatchDim, NVecsChol))
+            allocate(Chi(NVirt*NOcc, NFreqs))
             call rpa_CC_D(D, OccEnergies, VirtEnergies, NOcc, NVirt)
+            do u = 1, NFreqs
+                  call rpa_CC_Chi(Chi(:, u), D, Freqs(u), NOcc, NVirt)
+            end do
+            !
+            ! Pass 1 over occupied orbitals
+            !
+            ! Q = random vectors
+            ! RChiQ(u) = R * Chi(u) * Q
+            ! X(u) = 1/(1+Pi(u)) * RChiQ(u)
             !
             ! Generate the guess vectors for the diagonalization of the matrix I.
             ! The physically relevant subset of eigenvectors is a small subset
@@ -753,33 +736,68 @@ contains
             ! the Gaussian variant.
             !
             ! Note that initialization of the random number genrator should
-            ! stay outside of the loop over batches.
+            ! stay outside of the loop over occupied orbitals.
             !
-            call random_init(repeatable=.true., image_distinct=.true.)
-            do i = 1, NBatches
-                  q0 = (i-1)*MaxBatchDim + 1
-                  q1 = min(GuessNVecsT2, q0+MaxBatchDim-1)
-                  Nq = q1 - q0 + 1
-                  associate ( &
-                        Omega_i => Omega(:, 1:Nq), &
-                        IOmega_i => IOmega(:, q0:q1) &
-                        )
-                        call random_number(Omega_i)
-                        Omega_i = Omega_i - ONE/TWO
-                        call rpa_CC_NormalizeColumns(Omega_i, Nq)
-                        call rpa_CC_IM_v5(IOmega_i, Omega_i, Nq, PiUEigenvecs, PiUEigenvals, &
-                              Rkai, NVecsChol, NOcc, NVirt, Freqs, FreqWeights, NFreqs, Lambda, &
-                              D, Chi, ChiM, RChiM, MTChiRTQ)
-                        call rpa_CC_NormalizeColumns(IOmega_i, Nq)
-                  end associate
+            ! All frequencies share the same random Q. Different random vectors
+            ! for each frequency introduce a bias.
+            !
+            allocate(RChiQ(NVecsChol, GuessNVecsT2, NFreqs))
+            allocate(Q(NVirt, GuessNVecsT2))
+            allocate(ChiQ(NVirt, GuessNVecsT2))
+            !$omp parallel do private(j)
+            do j = 1, GuessNVecsT2
+                  RChiQ(:, j, :) = ZERO
             end do
-            deallocate(Chi)
-            deallocate(ChiM)
-            deallocate(RChiM)
-            deallocate(MTChiRTQ)
-            deallocate(Omega)
-            allocate(S(GuessNVecsT2,GuessNvecsT2))
-            call real_aTb(S, IOmega, IOmega)
+            !$omp end parallel do
+            call random_init(repeatable=.true., image_distinct=.true.)
+            do i = 1, NOcc
+                  ai0 = (i-1)*NVirt + 1
+                  ai1 = i*NVirt
+                  call random_number(Q)
+                  Q = Q - ONE/TWO
+                  call rpa_RChiQ_v2027(RChiQ, Q, Rkai(:, ai0:ai1), &
+                        Chi(ai0:ai1, :), ChiQ, NFreqs)
+            end do
+            allocate(X(NVecsChol, GuessNVecsT2, NFreqs))
+            do u = 1, NFreqs
+                  call real_ab(X(:, :, u), InvOnePlusPiU(:, :, u), RChiQ(:, :, u))
+            end do
+            !
+            ! Pass 2 over occupied orbitals
+            !
+            ! Q <- I * Q, computed from X(u)
+            ! S = Q**T * Q
+            ! RChiQ(u) = R * Chi(u) * Q
+            !
+            allocate(RX(NVirt, GuessNVecsT2))
+            allocate(S(GuessNVecsT2, GuessNVecsT2))
+            !$omp parallel do private(j)
+            do j = 1, GuessNVecsT2
+                  S(:, j) = ZERO
+            end do
+            !$omp end parallel do
+            RChiQ = ZERO
+            do i = 1, NOcc
+                  ai0 = (i-1)*NVirt + 1
+                  ai1 = i*NVirt
+                  call rpa_ChiRX_v2027(Q, X, Rkai(:, ai0:ai1), &
+                        Chi(ai0:ai1, :), RX, FreqWeights, NFreqs)
+                  call real_aTb_x(S, GuessNVecsT2, Q, NVirt, Q, NVirt, &
+                        GuessNVecsT2, GuessNVecsT2, NVirt, ONE, ONE)
+                  call rpa_RChiQ_v2027(RChiQ, Q, Rkai(:, ai0:ai1), &
+                        Chi(ai0:ai1, :), ChiQ, NFreqs)
+            end do
+            deallocate(Q, RX, ChiQ)
+            !
+            ! S <- Gram matrix of the normalized columns of Q
+            !
+            allocate(InvNorm(GuessNVecsT2))
+            do i = 1, GuessNVecsT2
+                  InvNorm(i) = ONE / sqrt(S(i, i))
+            end do
+            do i = 1, GuessNVecsT2
+                  S(:, i) = InvNorm(:) * S(:, i) * InvNorm(i)
+            end do
             allocate(SEigenValues(GuessNvecsT2))
             call symmetric_eigenproblem(SEigenValues, S, GuessNVecsT2, .true. )
             NVecsT2 = 0
@@ -798,15 +816,27 @@ contains
             !
             j = 1
             do i = GuessNVecsT2-NVecsT2+1, GuessNVecsT2
-                  W(:, j) = S(:, i) / Sqrt(SEigenvalues(i))
+                  W(:, j) = InvNorm(:) * S(:, i) / Sqrt(SEigenvalues(i))
                   j = j + 1
             end do
-            allocate(T(Nocc*NVirt, NVecsT2))
-            call real_ab(T, IOmega, W)
-            deallocate(IOmega)
-            allocate(TIT(NVecsT2, NVecsT2))        
-            call rpa_CC_MIM_v5(TIT, T, NVecsT2, PiUEigenvecs, PiUEigenvals, Rkai, NVecsChol, NOcc, NVirt, &
-                  Freqs, FreqWeights, NFreqs, Lambda, D, min(MaxBatchDim, NVecsChol))
+            deallocate(S)
+            !
+            ! The columns of Q*W are orthonormal.
+            !
+            ! WQIQW = (Q*W)**T * I * (Q*W)
+            !       = -Sum(u) w(u)/(4*PI) (RChiQ(u)*W)**T * 1/(1+Pi(u)) * (RChiQ(u)*W)
+            !
+            allocate(WQIQW(NVecsT2, NVecsT2))
+            allocate(RChiQW(NVecsChol, NVecsT2))
+            allocate(Y(NVecsChol, NVecsT2))
+            WQIQW = ZERO
+            do u = 1, NFreqs
+                  call real_ab(RChiQW, RChiQ(:, :, u), W)
+                  call real_ab(Y, InvOnePlusPiU(:, :, u), RChiQW)
+                  call real_aTb_x(WQIQW, NVecsT2, RChiQW, NVecsChol, Y, NVecsChol, &
+                        NVecsT2, NVecsT2, NVecsChol, -FreqWeights(u)/(FOUR*PI), ONE)
+            end do
+            deallocate(RChiQ, RChiQW, Y)
             !
             ! Eigenvalues and eigenvectors of the matrix T2.
             ! The eigenvectors of the matrix I are the same as
@@ -814,7 +844,7 @@ contains
             ! to be changed.
             !
             allocate(A(NVecsT2))
-            call symmetric_eigenproblem(A, TIT, NVecsT2, .true.)
+            call symmetric_eigenproblem(A, WQIQW, NVecsT2, .true.)
             do i = 1, NVecsT2
                   A(i) = (ONE/TWO) * (A(i) / (A(i) + ONE))
             end do
@@ -977,14 +1007,28 @@ contains
                   A(i) = ANew(i)
             end do
             deallocate(Anew)            
+            !
+            ! Pass 3 over occupied orbitals
+            !
+            ! C = W * Eigenvecs(WQIQW)
+            ! V = Q * C, computed from X(u) * C
+            !
+            allocate(C(GuessNVecsT2, NVecsT2New))
+            call real_ab(C, W, WQIQW(:, 1:NVecsT2New))
+            allocate(XC(NVecsChol, NVecsT2New, NFreqs))
+            do u = 1, NFreqs
+                  call real_ab(XC(:, :, u), X(:, :, u), C)
+            end do
+            deallocate(X, W, C, WQIQW)
             allocate(V(NVirt*NOcc, NVecsT2New))
-            !
-            ! Transform matrix columns to obtain the T2 eigenvectors expressed
-            ! in the basis of Cholesky/Pi(u) vectors. 
-            ! V(1:NVirt*NOcc,1:NVecsT2) = T(1:NVirt*NOcc, 1:NVecsT2)*Eigenvecs(TIT)(1:NVecsT2, 1:NVecsT2)
-            !
-            call real_ab_x(V, NVirt*NOcc, T, NVirt*NOcc, TIT, NVecsT2,  &
-                  NVirt*NOcc, NVecsT2New, NVecsT2, ONE, ZERO)
+            allocate(RX(NVirt, NVecsT2New))
+            do i = 1, NOcc
+                  ai0 = (i-1)*NVirt + 1
+                  ai1 = i*NVirt
+                  call rpa_ChiRX_v2027(V(ai0:ai1, :), XC, Rkai(:, ai0:ai1), &
+                        Chi(ai0:ai1, :), RX, FreqWeights, NFreqs)
+            end do
+            deallocate(XC, RX)
             NVecsT2 = NVecsT2New
             allocate(EigRPA(NVecsT2))
             call rpa_T2_EigRPA(EigRPA, V, A, Rkai, NOcc, NVirt, NVecsT2, NVecsChol)
@@ -993,7 +1037,73 @@ contains
             ! subsystem calculations
             !
             if (T2CutoffCommonThresh < ZERO) T2CutoffCommonThresh = K
-      end subroutine rpa_THC_CC_T2
+      end subroutine rpa_T2_v2027
+
+
+      subroutine rpa_RChiQ_v2027(RChiQ, Q, R, Chi, ChiQ, NFreqs)
+            !
+            ! Add the contribution of a single occupied orbital i
+            ! to R*Chi(u)*Q for all frequencies u.
+            !
+            ! RChiQ(:, :, u) <- RChiQ(:, :, u) + R(:, ai) * Chi(ai, u) * Q(ai, :)
+            !
+            ! R, Chi, and Q contain only the rows or columns ai
+            ! which belong to the orbital i.
+            !
+            real(F64), dimension(:, :, :), contiguous, intent(inout) :: RChiQ
+            real(F64), dimension(:, :), contiguous, intent(in)       :: Q
+            real(F64), dimension(:, :), contiguous, intent(in)       :: R
+            real(F64), dimension(:, :), intent(in)                   :: Chi
+            real(F64), dimension(:, :), contiguous, intent(out)      :: ChiQ
+            integer, intent(in)                                      :: NFreqs
+
+            integer :: k, u
+            integer :: NVecsChol, NVirt, NVecs
+
+            NVecsChol = size(R, dim=1)
+            NVirt = size(Q, dim=1)
+            NVecs = size(Q, dim=2)
+            do u = 1, NFreqs
+                  !$omp parallel do private(k)
+                  do k = 1, NVecs
+                        ChiQ(:, k) = Chi(:, u) * Q(:, k)
+                  end do
+                  !$omp end parallel do
+                  call real_ab_x(RChiQ(:, :, u), NVecsChol, R, NVecsChol, ChiQ, NVirt, &
+                        NVecsChol, NVecs, NVirt, ONE, ONE)
+            end do
+      end subroutine rpa_RChiQ_v2027
+
+
+      subroutine rpa_ChiRX_v2027(ChiRX, X, R, Chi, RX, FreqWeights, NFreqs)
+            !
+            ! Compute the rows ai of the frequency integral which belong
+            ! to a single occupied orbital i
+            !
+            ! ChiRX(ai, :) = -Sum(u) w(u)/(4*PI) Chi(ai, u) * R(:, ai)**T * X(:, :, u)
+            !
+            real(F64), dimension(:, :), intent(out)               :: ChiRX
+            real(F64), dimension(:, :, :), contiguous, intent(in) :: X
+            real(F64), dimension(:, :), contiguous, intent(in)    :: R
+            real(F64), dimension(:, :), intent(in)                :: Chi
+            real(F64), dimension(:, :), contiguous, intent(out)   :: RX
+            real(F64), dimension(:), intent(in)                   :: FreqWeights
+            integer, intent(in)                                   :: NFreqs
+
+            integer :: k, u
+            real(F64) :: Alpha
+
+            ChiRX = ZERO
+            do u = 1, NFreqs
+                  call real_aTb(RX, R, X(:, :, u))
+                  Alpha = -FreqWeights(u) / (FOUR*PI)
+                  !$omp parallel do private(k)
+                  do k = 1, size(X, dim=2)
+                        ChiRX(:, k) = ChiRX(:, k) + Alpha * Chi(:, u) * RX(:, k)
+                  end do
+                  !$omp end parallel do
+            end do
+      end subroutine rpa_ChiRX_v2027
 
 
       subroutine rpa_T2_EigRPA(EigRPA, Uaim, Am, Rkai, NOcc, NVirt, NVecsT2, NCholesky)

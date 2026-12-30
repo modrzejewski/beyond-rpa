@@ -22,7 +22,7 @@ contains
             OccCoeffs, VirtCoeffs, hHF_ao, NOcc, NVirt, GuessNVecsT2, SmallEigenvalsCutoffT2, &
             MaxBatchDimT2, T2CutoffThresh, T2CutoffType, &
             T2CutoffSmoothStep, T2CutoffSmoothness, &
-            T2CutoffCommonThresh, T2CouplingStrength, &
+            T2CutoffCommonThresh, &
             T2AuxOrbitals, T2AuxNOCutoffThresh, T2AuxLOCutoffThresh, &
             PT_Order2, PT_Order3, NaturalOrbitals, NVirtNO, RPAParams, AOBasis)
 
@@ -52,7 +52,6 @@ contains
             logical, intent(in)                          :: T2CutoffSmoothStep
             real(F64), intent(in)                        :: T2CutoffSmoothness
             real(F64), intent(inout)                     :: T2CutoffCommonThresh
-            real(F64), intent(in)                        :: T2CouplingStrength
             integer, intent(in)                          :: T2AuxOrbitals
             real(F64), intent(in)                        :: T2AuxNOCutoffThresh
             real(F64), intent(in)                        :: T2AuxLOCutoffThresh
@@ -63,8 +62,7 @@ contains
             type(TRPAParams), intent(in)                         :: RPAParams
             type(TAOBasis), intent(in)                           :: AOBasis
 
-            real(F64), dimension(:, :, :), allocatable :: PiUEigenvecs
-            real(F64), dimension(:, :), allocatable :: PiUEigenvals
+            real(F64), dimension(:, :, :), allocatable :: PiU, InvOnePlusPiU
             real(F64), dimension(:, :, :), allocatable :: Rkai
             real(F64), dimension(:), allocatable :: Am
             real(F64), dimension(:, :), allocatable :: Uaim
@@ -75,9 +73,8 @@ contains
             integer :: ThisImage
             integer :: NVecsT2
             logical :: BeyondDirectRing
-            real(F64) :: Lambda
             type(tclock) :: timer, timer_total
-            real(F64) :: t_T2, t_RPA, t_Corrections, t_NO, t_PiUDiag
+            real(F64) :: t_T2, t_RPA, t_Corrections, t_NO
             real(F64) :: EcRPA
             integer :: NMO, NAO
             integer :: NGridTHC, NCholesky, NVecsPiU
@@ -98,8 +95,7 @@ contains
             t_RPA = ZERO
             t_Corrections = ZERO
             t_NO = ZERO
-            allocate(PiUEigenvecs(NVecsPiU, NVecsPiU, NFreqs))
-            allocate(PiUEigenvals(NVecsPiU, NFreqs))
+            allocate(PiU(NVecsPiU, NVecsPiU, NFreqs))
             allocate(Rkai(NVecsPiU, MaxNai, NSpins))
             EcRPA = ZERO
             BeyondDirectRing = ( &
@@ -110,30 +106,27 @@ contains
             ! RPA correlation energy, EcRPA, evaluated analytically from Pi(u)
             !
             call clock_start(timer)
-            call rpa_THC_PiU(PiUEigenvecs, Rkai, THC_Xga, THC_Xgi, THC_ZgkPiU, NOcc, NVirt, &
+            call rpa_THC_PiU(PiU, Rkai, THC_Xga, THC_Xgi, THC_ZgkPiU, NOcc, NVirt, &
                   Freqs, OccEnergies, VirtEnergies, THC_BlockDim, .true.)
-            call rpa_CC_EcRPA_Analytic(EcRPA, PiUEigenvecs, Freqs, FreqWeights, NFreqs, NVecsPiU)
+            call rpa_CC_EcRPA_Analytic(EcRPA, PiU, Freqs, FreqWeights, NFreqs, NVecsPiU)
             RPAOutput%Energy(RPA_ENERGY_DIRECT_RING) = EcRPA
             t_RPA = clock_readwall(timer)
             if (BeyondDirectRing .or. RPAParams%ComputeNaturalOrbitals) then
                   !
-                  ! T2 amplitudes. The T2 amplitudes are computed at full coupling strength, Lambda=1,
-                  ! unless the T2CouplingStrength parameter has a non-default value. This should be
-                  ! used only for debugging, e.g., verifying  the beyond-RPA terms against PT terms.
+                  ! T2 amplitudes at full coupling strength, Lambda=1
                   !
                   call clock_start(timer)
-                  call rpa_CC_Diagonalize_PiU(PiUEigenvals, PiUEigenvecs, t_PiUDiag, NVecsPiU, NFreqs)
-                  Lambda = T2CouplingStrength
-                  call rpa_THC_CC_T2(Am, Uaim, RPAOutput%EigRPA, NVecsT2, PiUEigenvecs, &
-                        PiUEigenvals, Rkai(:, :, s), NVecsPiU, NOcc(s), NVirt(s), &
-                        Freqs, FreqWeights, NFreqs, Lambda, OccEnergies(:, s), VirtEnergies(:, s), &
-                        SmallEigenvalsCutoffT2, GuessNVecsT2, MaxBatchDimT2, T2CutoffThresh, &
+                  call rpa_InvOnePlusPiU_v2027(PiU, NVecsPiU, NFreqs)
+                  call move_alloc(from=PiU, to=InvOnePlusPiU)
+                  call rpa_T2_v2027(Am, Uaim, RPAOutput%EigRPA, NVecsT2, InvOnePlusPiU, &
+                        Rkai(:, :, s), NVecsPiU, NOcc(s), NVirt(s), &
+                        Freqs, FreqWeights, NFreqs, OccEnergies(:, s), VirtEnergies(:, s), &
+                        SmallEigenvalsCutoffT2, GuessNVecsT2, T2CutoffThresh, &
                         T2CutoffType, T2CutoffSmoothStep, T2CutoffSmoothness,T2CutoffCommonThresh, &
                         RPAParams)
                   RPAOutput%Energy(RPA_ENERGY_T2_DIRECT_RING) = sum(RPAOutput%EigRPA)
                   deallocate(Rkai)
-                  deallocate(PiUEigenvecs)
-                  deallocate(PiUEigenvals)
+                  deallocate(InvOnePlusPiU)
                   t_T2 = clock_readwall(timer)
                   if (RPAParams%ComputeNaturalOrbitals) then
                         call blankline()
@@ -418,6 +411,33 @@ contains
                   end do
             end do            
       end subroutine rpa_THC_PiU_BlockAlgo
+
+
+      subroutine rpa_InvOnePlusPiU_v2027(PiU, NVecsPiU, NFreqs)
+            !
+            ! PiU(:, :, u) <- 1/(1+Pi(u))
+            !
+            real(F64), dimension(:, :, :), intent(inout) :: PiU
+            integer, intent(in)                          :: NVecsPiU
+            integer, intent(in)                          :: NFreqs
+
+            integer :: k, u
+            real(F64), dimension(:, :), allocatable :: A
+
+            allocate(A(NVecsPiU, NVecsPiU))
+            do u = 1, NFreqs
+                  !
+                  ! Solve (1+Pi(u)) * X = 1, X overwrites Pi(u)
+                  !
+                  A = PiU(:, :, u)
+                  PiU(:, :, u) = ZERO
+                  do k = 1, NVecsPiU
+                        A(k, k) = A(k, k) + ONE
+                        PiU(k, k, u) = ONE
+                  end do
+                  call real_Axb_symmetric_posv(PiU(:, :, u), A)
+            end do
+      end subroutine rpa_InvOnePlusPiU_v2027
 
 
       subroutine rpa_THC_ChiRkai(ChiRkai, Rkai, ai0, ai1, VirtEnergies, OccEnergies, &
