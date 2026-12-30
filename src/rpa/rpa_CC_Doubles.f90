@@ -415,7 +415,13 @@ contains
                               call rpa_CC_ChiRTQWQTRChiM(ChiRTQWQTRChiM, MTChiRTQWQT, MTChiRTQW, &
                                     R, Q, Chi, NVecsChol, NVecsT2, NOcc, NVirt)
                               Alpha = -FreqWeights(i) / (FOUR*PI)
-                              IM = IM + Alpha * ChiRTQWQTRChiM
+                              !$omp parallel do &
+                              !$omp private(k) &
+                              !$omp default(shared)
+                              do k = 1, NVecsT2
+                                    IM(:, k) = IM(:, k) + Alpha * ChiRTQWQTRChiM(:, k)
+                              end do
+                              !$omp end parallel do
                         end associate
                   end associate
             end do
@@ -644,7 +650,7 @@ contains
       
       subroutine rpa_THC_CC_T2(A, V, EigRPA, NVecsT2, PiUEigenvecs, PiUEigenvals, Rkai, NVecsChol, NOcc, NVirt, &
             Freqs, FreqWeights, NFreqs, Lambda, OccEnergies, VirtEnergies, SmallEigenvalsCutoffT2, &
-            GuessNVecsT2, MaxBatchDim, T2CutoffThresh, T2CutoffType, T2CutoffSmoothStep, &
+            MaxGuessNVecsT2, MaxBatchDim, T2CutoffThresh, T2CutoffType, T2CutoffSmoothStep, &
             T2CutoffSteepness, T2CutoffCommonThresh, RPAParams)
             !
             ! Compute the dominant NVecsT2 eigenvectors and eigenvalues of the double excitation
@@ -668,7 +674,7 @@ contains
             real(F64), dimension(:), intent(in)                     :: OccEnergies
             real(F64), dimension(:), intent(in)                     :: VirtEnergies
             real(F64), intent(in)                                   :: SmallEigenvalsCutoffT2
-            integer, intent(in)                                     :: GuessNVecsT2
+            integer, intent(in)                                     :: MaxGuessNVecsT2
             integer, intent(in)                                     :: MaxBatchDim
             real(F64), intent(in)                                   :: T2CutoffThresh
             integer, intent(in)                                     :: T2CutoffType
@@ -698,7 +704,13 @@ contains
             logical, parameter :: PrintEigenvalues = .false.
             real(F64) :: StepFunction
             real(F64) :: Ka, Kb
+            integer :: GuessNVecsT2
 
+            !
+            ! The number of linearly independent guess vectors
+            ! cannot exceed the dimension of T2
+            !
+            GuessNVecsT2 = min(MaxGuessNVecsT2, NOcc*NVirt)
             call msg("Direct-ring T2 amplitudes")
             call msg(lfield("cutoff for linear dependencies", 35) // str(SmallEigenvalsCutoffT2,d=1))
             call msg(lfield("cutoff for eigenvalues", 35) // str(T2CutoffCommonThresh,d=1))

@@ -378,7 +378,7 @@ module rpa_definitions
       ! Maximum size of a single batch of T2 eigenvectors processed at the same time.
       ! See the algorithm used for the diagonalization of the T2 amplitude matrix.
       !
-      integer :: MaxBatchDimT2 = 100
+      integer :: MaxBatchDimT2 = 500
       !
       ! Convergence threshold for the computation of model multiplicative potentials
       ! by inversion of the Kohn-Sham equations.
