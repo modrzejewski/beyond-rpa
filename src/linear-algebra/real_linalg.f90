@@ -1085,7 +1085,6 @@ contains
             real(F64), parameter :: beta = ZERO
             external :: dgemm
 
-            c = ZERO
             k = size(a, dim=1)
             l = size(a, dim=2)
             m = size(b, dim=1)
@@ -1100,7 +1099,7 @@ contains
                   call msg("real_aTb: inconsistent dimensions of matrix C", MSG_ERROR)
                   stop
             end if
-            call dgemm("C", "N", u, v, k, alpha, a, k, b, m, beta, c, u)
+            call dgemm("C", "N", u, v, k, alpha, a, max(1, k), b, max(1, m), beta, c, u)
       end subroutine real_aTb
 
 
@@ -1239,7 +1238,6 @@ contains
             real(F64), parameter :: beta = ZERO
             external :: dgemm
 
-            c = ZERO
             k = size(a, dim=1)
             l = size(a, dim=2)
             m = size(b, dim=1)
@@ -1254,7 +1252,7 @@ contains
                   call msg("real_ab: inconsistent dimensions of matrix C", MSG_ERROR)
                   stop
             end if
-            call dgemm("N", "N", u, v, l, alpha, a, k, b, m, beta, c, u)
+            call dgemm("N", "N", u, v, l, alpha, a, k, b, max(1, m), beta, c, u)
       end subroutine real_ab
 
 
@@ -1369,7 +1367,6 @@ contains
             real(F64), parameter :: beta = ZERO
             external :: dgemm
 
-            c = ZERO
             k = size(a, dim=1)
             l = size(a, dim=2)
             m = size(b, dim=1)
