@@ -648,7 +648,7 @@ contains
       end subroutine rpa_CC_T2_v5
 
       
-      subroutine rpa_T2_v2027(A, V, EigRPA, NVecsT2, InvOnePlusPiU, Rkai, NVecsChol, NOcc, NVirt, &
+      subroutine rpa_T2_v2027(Am, Uaim, EigRPA, NVecsT2, InvOnePlusPiU, Rkai, NVecsChol, NOcc, NVirt, &
             Freqs, FreqWeights, NFreqs, OccEnergies, VirtEnergies, SmallEigenvalsCutoffT2, &
             MaxGuessNVecsT2, T2CutoffThresh, T2CutoffType, T2CutoffSmoothStep, &
             T2CutoffSteepness, T2CutoffCommonThresh, RPAParams)
@@ -663,8 +663,8 @@ contains
             integer, intent(in)                                     :: NVecsChol
             integer, intent(in)                                     :: NOcc
             integer, intent(in)                                     :: NVirt
-            real(F64), dimension(:), allocatable, intent(out)       :: A
-            real(F64), dimension(:, :), allocatable, intent(out)    :: V
+            real(F64), dimension(:), allocatable, intent(out)       :: Am
+            real(F64), dimension(:, :), allocatable, intent(out)    :: Uaim
             real(F64), dimension(:), allocatable, intent(out)       :: EigRPA
             integer,intent(inout)                                   :: NVecsT2
             real(F64), dimension(:, :, :), intent(in)               :: InvOnePlusPiU
@@ -683,24 +683,17 @@ contains
             real(F64), intent(inout)                                :: T2CutoffCommonThresh
             type(TRPAParams), intent(in)                            :: RPAParams
 
-            real(F64),dimension(:,:), allocatable     :: S
-            real(F64),dimension(:,:), allocatable     :: W
+            real(F64),dimension(:,:), allocatable     :: Snn
+            real(F64),dimension(:,:), allocatable     :: Wns
             real(F64), dimension(:),allocatable       :: SEigenValues
-            integer                                   :: i, j, u
+            integer                                   :: i, n, s, sigma, m, u
             real(F64), dimension(:,:), allocatable    :: WQIQW
-            real(F64), dimension(:, :, :), allocatable :: RChiQ, X, XC
-            real(F64), dimension(:, :), allocatable :: Q, ChiQ, RX, C, RChiQW, Y, Chi
+            real(F64), dimension(:, :, :), allocatable :: RChiQknu, Xknu, XCkmu
+            real(F64), dimension(:, :), allocatable :: Qan, ChiQan, RXan, Cnm, RChiQWks, Yks, Chi
             real(F64), dimension(:), allocatable :: D, InvNorm
             integer :: ai0, ai1
 
-            real(F64), dimension(:), allocatable   :: Anew
-            integer :: NVecsT2New, NVecsT2Scaled
-            real(F64) :: SumA
-            real(F64) :: K
-            real(F64) :: Ratio
-            logical, parameter :: PrintEigenvalues = .false.
-            real(F64) :: StepFunction
-            real(F64) :: Ka, Kb
+            integer :: NVecsT2New
             integer :: GuessNVecsT2
 
             !
@@ -721,9 +714,9 @@ contains
             !
             ! Pass 1 over occupied orbitals
             !
-            ! Q = random vectors
-            ! RChiQ(u) = R * Chi(u) * Q
-            ! X(u) = 1/(1+Pi(u)) * RChiQ(u)
+            ! Qan = random vectors
+            ! RChiQknu(:, :, u) = R * Chi(u) * Q
+            ! Xknu(:, :, u) = 1/(1+Pi(u)) * RChiQknu(:, :, u)
             !
             ! Generate the guess vectors for the diagonalization of the matrix I.
             ! The physically relevant subset of eigenvectors is a small subset
@@ -742,117 +735,160 @@ contains
             ! All frequencies share the same random Q. Different random vectors
             ! for each frequency introduce a bias.
             !
-            allocate(RChiQ(NVecsChol, GuessNVecsT2, NFreqs))
-            allocate(Q(NVirt, GuessNVecsT2))
-            allocate(ChiQ(NVirt, GuessNVecsT2))
+            allocate(RChiQknu(NVecsChol, GuessNVecsT2, NFreqs))
+            allocate(Qan(NVirt, GuessNVecsT2))
+            allocate(ChiQan(NVirt, GuessNVecsT2))
             !
-            ! RChiQ and S are zeroed in parallel loops, so that their
+            ! RChiQknu and Snn are zeroed in parallel loops, so that their
             ! memory is spread over all sockets (first touch).
             !
-            !$omp parallel do private(j)
-            do j = 1, GuessNVecsT2
-                  RChiQ(:, j, :) = ZERO
+            !$omp parallel do private(n)
+            do n = 1, GuessNVecsT2
+                  RChiQknu(:, n, :) = ZERO
             end do
             !$omp end parallel do
             call random_init(repeatable=.true., image_distinct=.true.)
             do i = 1, NOcc
                   ai0 = (i-1)*NVirt + 1
                   ai1 = i*NVirt
-                  call random_number(Q)
-                  Q = Q - ONE/TWO
-                  call rpa_RChiQ_v2027(RChiQ, ChiQ, Q, Rkai(:, ai0:ai1), &
+                  call random_number(Qan)
+                  Qan = Qan - ONE/TWO
+                  call rpa_RChiQ_v2027(RChiQknu, ChiQan, Qan, Rkai(:, ai0:ai1), &
                         Chi(ai0:ai1, :), NFreqs)
             end do
-            allocate(X(NVecsChol, GuessNVecsT2, NFreqs))
+            allocate(Xknu(NVecsChol, GuessNVecsT2, NFreqs))
             do u = 1, NFreqs
-                  call real_ab(X(:, :, u), InvOnePlusPiU(:, :, u), RChiQ(:, :, u))
+                  call real_ab(Xknu(:, :, u), InvOnePlusPiU(:, :, u), RChiQknu(:, :, u))
             end do
             !
             ! Pass 2 over occupied orbitals
             !
-            ! Q <- I * Q, computed from X(u)
-            ! S = Q**T * Q
-            ! RChiQ(u) = R * Chi(u) * Q
+            ! Qan <- I * Q, computed from Xknu(:, :, u)
+            ! Snn = Q**T * Q
+            ! RChiQknu(:, :, u) = R * Chi(u) * Q
             !
-            allocate(RX(NVirt, GuessNVecsT2))
-            allocate(S(GuessNVecsT2, GuessNVecsT2))
-            !$omp parallel do private(j)
-            do j = 1, GuessNVecsT2
-                  S(:, j) = ZERO
+            allocate(RXan(NVirt, GuessNVecsT2))
+            allocate(Snn(GuessNVecsT2, GuessNVecsT2))
+            !$omp parallel do private(n)
+            do n = 1, GuessNVecsT2
+                  Snn(:, n) = ZERO
             end do
             !$omp end parallel do
-            RChiQ = ZERO
+            RChiQknu = ZERO
             do i = 1, NOcc
                   ai0 = (i-1)*NVirt + 1
                   ai1 = i*NVirt
-                  call rpa_ChiRX_v2027(Q, RX, X, Rkai(:, ai0:ai1), &
+                  call rpa_ChiRX_v2027(Qan, RXan, Xknu, Rkai(:, ai0:ai1), &
                         Chi(ai0:ai1, :), FreqWeights, NFreqs)
-                  call real_aTb_x(S, GuessNVecsT2, Q, NVirt, Q, NVirt, &
+                  call real_aTb_x(Snn, GuessNVecsT2, Qan, NVirt, Qan, NVirt, &
                         GuessNVecsT2, GuessNVecsT2, NVirt, ONE, ONE)
-                  call rpa_RChiQ_v2027(RChiQ, ChiQ, Q, Rkai(:, ai0:ai1), &
+                  call rpa_RChiQ_v2027(RChiQknu, ChiQan, Qan, Rkai(:, ai0:ai1), &
                         Chi(ai0:ai1, :), NFreqs)
             end do
-            deallocate(Q, RX, ChiQ)
+            deallocate(Qan, RXan, ChiQan)
             !
-            ! S <- Gram matrix of the normalized columns of Q
+            ! Snn <- Gram matrix of the normalized columns of Q
             !
             allocate(InvNorm(GuessNVecsT2))
-            do i = 1, GuessNVecsT2
-                  InvNorm(i) = ONE / Sqrt(S(i, i))
+            do n = 1, GuessNVecsT2
+                  InvNorm(n) = ONE / Sqrt(Snn(n, n))
             end do
-            do i = 1, GuessNVecsT2
-                  S(:, i) = InvNorm(:) * S(:, i) * InvNorm(i)
+            do n = 1, GuessNVecsT2
+                  Snn(:, n) = InvNorm(:) * Snn(:, n) * InvNorm(n)
             end do
             allocate(SEigenValues(GuessNvecsT2))
-            call symmetric_eigenproblem(SEigenValues, S, GuessNVecsT2, .true. )
+            call symmetric_eigenproblem(SEigenValues, Snn, GuessNVecsT2, .true. )
             NVecsT2 = 0
-            do i = GuessNVecsT2, 1, -1
-                  if (SEigenvalues(i) > SmallEigenvalsCutoffT2) then
+            do sigma = GuessNVecsT2, 1, -1
+                  if (SEigenvalues(sigma) > SmallEigenvalsCutoffT2) then
                         NVecsT2 = NVecsT2 + 1
                   else
                         exit
                   end if
             end do
-            allocate(W(GuessNvecsT2, NVecsT2))
+            allocate(Wns(GuessNvecsT2, NVecsT2))
             !
             ! NVecsT2 eigenvectors corresponding to the largest eigenvalues.
             ! The eigenvalues are ordered from the smallest one to the largest one
             ! by the diagonalization subroutine.
             !
-            j = 1
-            do i = GuessNVecsT2-NVecsT2+1, GuessNVecsT2
-                  W(:, j) = InvNorm(:) * S(:, i) / Sqrt(SEigenvalues(i))
-                  j = j + 1
+            do s = 1, NVecsT2
+                  sigma = GuessNVecsT2 - NVecsT2 + s
+                  Wns(:, s) = InvNorm(:) * Snn(:, sigma) / Sqrt(SEigenvalues(sigma))
             end do
-            deallocate(S)
+            deallocate(Snn)
             !
-            ! The columns of Q*W are orthonormal.
+            ! The columns of Q*Wns are orthonormal.
             !
-            ! WQIQW = (Q*W)**T * I * (Q*W)
-            !       = -Sum(u) w(u)/(4*PI) (RChiQ(u)*W)**T * 1/(1+Pi(u)) * (RChiQ(u)*W)
+            ! WQIQW = (Q*Wns)**T * I * (Q*Wns)
+            !       = -Sum(u) w(u)/(4*PI) RChiQWks**T * 1/(1+Pi(u)) * RChiQWks
+            ! RChiQWks = RChiQknu(:, :, u) * Wns
             !
             allocate(WQIQW(NVecsT2, NVecsT2))
-            allocate(RChiQW(NVecsChol, NVecsT2))
-            allocate(Y(NVecsChol, NVecsT2))
+            allocate(RChiQWks(NVecsChol, NVecsT2))
+            allocate(Yks(NVecsChol, NVecsT2))
             WQIQW = ZERO
             do u = 1, NFreqs
-                  call real_ab(RChiQW, RChiQ(:, :, u), W)
-                  call real_ab(Y, InvOnePlusPiU(:, :, u), RChiQW)
-                  call real_aTb_x(WQIQW, NVecsT2, RChiQW, NVecsChol, Y, NVecsChol, &
+                  call real_ab(RChiQWks, RChiQknu(:, :, u), Wns)
+                  call real_ab(Yks, InvOnePlusPiU(:, :, u), RChiQWks)
+                  call real_aTb_x(WQIQW, NVecsT2, RChiQWks, NVecsChol, Yks, NVecsChol, &
                         NVecsT2, NVecsT2, NVecsChol, -FreqWeights(u)/(FOUR*PI), ONE)
             end do
-            deallocate(RChiQ, RChiQW, Y)
+            deallocate(RChiQknu, RChiQWks, Yks)
             !
             ! Eigenvalues and eigenvectors of the matrix T2.
             ! The eigenvectors of the matrix I are the same as
             ! the eigenvectors of T2, but the eigenvalues need
             ! to be changed.
             !
-            allocate(A(NVecsT2))
-            call symmetric_eigenproblem(A, WQIQW, NVecsT2, .true.)
-            do i = 1, NVecsT2
-                  A(i) = (ONE/TWO) * (A(i) / (A(i) + ONE))
+            allocate(Am(NVecsT2))
+            call symmetric_eigenproblem(Am, WQIQW, NVecsT2, .true.)
+            do m = 1, NVecsT2
+                  Am(m) = (ONE/TWO) * (Am(m) / (Am(m) + ONE))
             end do
+            !
+            ! Small eigenvalues cutoff
+            !
+            ! reject mu if Abs(Am(mu)) <= K
+            ! K of the supermolecule is stored in T2CutoffCommonThresh
+            !
+            call rpa_T2Cutoff_v2027(Am, NVecsT2New, NVecsT2, NOcc, NVirt, &
+                  T2CutoffThresh, T2CutoffType, T2CutoffSmoothStep, &
+                  T2CutoffSteepness, T2CutoffCommonThresh)
+            !
+            ! Pass 3 over occupied orbitals
+            !
+            ! Vsm = Eigenvecs(WQIQW), stored in place of WQIQW
+            ! Cnm = Wns * Vsm
+            ! Uaim = Q * Cnm, computed from XCkmu(:, :, u) = Xknu(:, :, u) * Cnm
+            !
+            allocate(Cnm(GuessNVecsT2, NVecsT2New))
+            associate ( &
+                  Vsm => WQIQW(:, 1:NVecsT2New) &
+                  )
+                  call real_ab(Cnm, Wns, Vsm)
+            end associate
+            allocate(XCkmu(NVecsChol, NVecsT2New, NFreqs))
+            do u = 1, NFreqs
+                  call real_ab(XCkmu(:, :, u), Xknu(:, :, u), Cnm)
+            end do
+            deallocate(Xknu, Wns, Cnm, WQIQW)
+            allocate(Uaim(NVirt*NOcc, NVecsT2New))
+            call rpa_Uaim_v2027(Uaim, XCkmu, Rkai, Chi, NOcc, NVirt, FreqWeights, NFreqs)
+            deallocate(XCkmu)
+            NVecsT2 = NVecsT2New
+            allocate(EigRPA(NVecsT2))
+            call rpa_T2_EigRPA(EigRPA, Uaim, Am, Rkai, NOcc, NVirt, NVecsT2, NVecsChol)
+      end subroutine rpa_T2_v2027
+
+
+      subroutine rpa_T2Cutoff_v2027(A, NVecsT2New, NVecsT2, NOcc, NVirt, &
+            T2CutoffThresh, T2CutoffType, T2CutoffSmoothStep, &
+            T2CutoffSteepness, T2CutoffCommonThresh)
+            !
+            ! Remove the eigenvalues of T2 with Abs(A(mu)) <= K.
+            ! On exit A holds the NVecsT2New eigenvalues which are left.
+            !
             ! ------------------------------------------------------------------
             !                   Small eigenvalues cutoff
             ! ------------------------------------------------------------------
@@ -874,7 +910,7 @@ contains
             !
             ! T2CutoffType
             !           Method for rejecting small eigenvalues.
-            !                    
+            !
             !           Value of T2CutoffType               Cutoff method for supermolecule
             !
             !           RPA_T2_CUTOFF_EIG                   K = T2CutoffThresh; reject mu if Abs(A(mu)) <= K
@@ -896,8 +932,29 @@ contains
             !
             !           K = T2CutoffCommonThresh (same as in dimer)
             !           reject mu if Abs(A(mu)) <= K
-            ! 
             !
+            !
+            real(F64), dimension(:), allocatable, intent(inout) :: A
+            integer, intent(out)                                :: NVecsT2New
+            integer, intent(in)                                 :: NVecsT2
+            integer, intent(in)                                 :: NOcc
+            integer, intent(in)                                 :: NVirt
+            real(F64), intent(in)                               :: T2CutoffThresh
+            integer, intent(in)                                 :: T2CutoffType
+            logical, intent(in)                                 :: T2CutoffSmoothStep
+            real(F64), intent(in)                               :: T2CutoffSteepness
+            real(F64), intent(inout)                            :: T2CutoffCommonThresh
+
+            real(F64), dimension(:), allocatable   :: Anew
+            integer :: NVecsT2Scaled
+            real(F64) :: SumA
+            real(F64) :: K
+            real(F64) :: Ratio
+            logical, parameter :: PrintEigenvalues = .false.
+            real(F64) :: StepFunction
+            real(F64) :: Ka, Kb
+            integer :: i
+
             call msg("Removing small eigenvalues of T2")
             if (T2CutoffCommonThresh < ZERO) then
                   !
@@ -1011,38 +1068,46 @@ contains
             do i=1, NVecsT2New
                   A(i) = ANew(i)
             end do
-            deallocate(Anew)            
-            !
-            ! Pass 3 over occupied orbitals
-            !
-            ! C = W * Eigenvecs(WQIQW)
-            ! V = Q * C, computed from X(u) * C
-            !
-            allocate(C(GuessNVecsT2, NVecsT2New))
-            call real_ab(C, W, WQIQW(:, 1:NVecsT2New))
-            allocate(XC(NVecsChol, NVecsT2New, NFreqs))
-            do u = 1, NFreqs
-                  call real_ab(XC(:, :, u), X(:, :, u), C)
-            end do
-            deallocate(X, W, C, WQIQW)
-            allocate(V(NVirt*NOcc, NVecsT2New))
-            allocate(RX(NVirt, NVecsT2New))
-            do i = 1, NOcc
-                  ai0 = (i-1)*NVirt + 1
-                  ai1 = i*NVirt
-                  call rpa_ChiRX_v2027(V(ai0:ai1, :), RX, XC, Rkai(:, ai0:ai1), &
-                        Chi(ai0:ai1, :), FreqWeights, NFreqs)
-            end do
-            deallocate(XC, RX)
-            NVecsT2 = NVecsT2New
-            allocate(EigRPA(NVecsT2))
-            call rpa_T2_EigRPA(EigRPA, V, A, Rkai, NOcc, NVirt, NVecsT2, NVecsChol)
             !
             ! Store threshold value for the subsequent
             ! subsystem calculations
             !
             if (T2CutoffCommonThresh < ZERO) T2CutoffCommonThresh = K
-      end subroutine rpa_T2_v2027
+      end subroutine rpa_T2Cutoff_v2027
+
+
+      subroutine rpa_Uaim_v2027(Uaim, XCkmu, Rkai, Chi, NOcc, NVirt, FreqWeights, NFreqs)
+            !
+            ! Compute the full-dimension eigenvectors of T2 from their
+            ! quadratic-memory tensor representation XCkmu. Pass 3 over
+            ! occupied orbitals.
+            !
+            ! Uaim = -Sum(u) w(u)/(4*PI) Chi(u) * R**T * XCkmu(:, :, u)
+            !
+            real(F64), dimension(:, :), intent(out)               :: Uaim
+            real(F64), dimension(:, :, :), contiguous, intent(in) :: XCkmu
+            real(F64), dimension(:, :), contiguous, intent(in)    :: Rkai
+            real(F64), dimension(:, :), intent(in)                :: Chi
+            integer, intent(in)                                   :: NOcc
+            integer, intent(in)                                   :: NVirt
+            real(F64), dimension(:), intent(in)                   :: FreqWeights
+            integer, intent(in)                                   :: NFreqs
+
+            real(F64), dimension(:, :), allocatable :: RXam
+            integer :: i
+            integer :: ai0, ai1
+
+            allocate(RXam(NVirt, size(XCkmu, dim=2)))
+            do i = 1, NOcc
+                  ai0 = (i-1)*NVirt + 1
+                  ai1 = i*NVirt
+                  !
+                  ! Uaim(ai, :) = -Sum(u) w(u)/(4*PI) Chi(ai, u) * R(:, ai)**T * XCkmu(:, :, u)
+                  !
+                  call rpa_ChiRX_v2027(Uaim(ai0:ai1, :), RXam, XCkmu, Rkai(:, ai0:ai1), &
+                        Chi(ai0:ai1, :), FreqWeights, NFreqs)
+            end do
+      end subroutine rpa_Uaim_v2027
 
 
       subroutine rpa_RChiQ_v2027(RChiQ, ChiQ, Q, R, Chi, NFreqs)
