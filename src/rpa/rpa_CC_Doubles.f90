@@ -657,6 +657,7 @@ contains
             ! amplitudes matrix T2 in the direct-ring approximation. Use the non-iterative formula
             ! based the frequency integral of Chi(Lambda=1)-Chi(0).
             !
+            ! I = -Sum(u) w(u)/(4*PI) Chi(u) * R**T * 1/(1+Pi(u)) * R * Chi(u)
             ! InvOnePlusPiU(:, :, u) = 1/(1+Pi(u))
             !
             integer, intent(in)                                     :: NVecsChol
@@ -744,6 +745,10 @@ contains
             allocate(RChiQ(NVecsChol, GuessNVecsT2, NFreqs))
             allocate(Q(NVirt, GuessNVecsT2))
             allocate(ChiQ(NVirt, GuessNVecsT2))
+            !
+            ! RChiQ and S are zeroed in parallel loops, so that their
+            ! memory is spread over all sockets (first touch).
+            !
             !$omp parallel do private(j)
             do j = 1, GuessNVecsT2
                   RChiQ(:, j, :) = ZERO
@@ -755,8 +760,8 @@ contains
                   ai1 = i*NVirt
                   call random_number(Q)
                   Q = Q - ONE/TWO
-                  call rpa_RChiQ_v2027(RChiQ, Q, Rkai(:, ai0:ai1), &
-                        Chi(ai0:ai1, :), ChiQ, NFreqs)
+                  call rpa_RChiQ_v2027(RChiQ, ChiQ, Q, Rkai(:, ai0:ai1), &
+                        Chi(ai0:ai1, :), NFreqs)
             end do
             allocate(X(NVecsChol, GuessNVecsT2, NFreqs))
             do u = 1, NFreqs
@@ -780,12 +785,12 @@ contains
             do i = 1, NOcc
                   ai0 = (i-1)*NVirt + 1
                   ai1 = i*NVirt
-                  call rpa_ChiRX_v2027(Q, X, Rkai(:, ai0:ai1), &
-                        Chi(ai0:ai1, :), RX, FreqWeights, NFreqs)
+                  call rpa_ChiRX_v2027(Q, RX, X, Rkai(:, ai0:ai1), &
+                        Chi(ai0:ai1, :), FreqWeights, NFreqs)
                   call real_aTb_x(S, GuessNVecsT2, Q, NVirt, Q, NVirt, &
                         GuessNVecsT2, GuessNVecsT2, NVirt, ONE, ONE)
-                  call rpa_RChiQ_v2027(RChiQ, Q, Rkai(:, ai0:ai1), &
-                        Chi(ai0:ai1, :), ChiQ, NFreqs)
+                  call rpa_RChiQ_v2027(RChiQ, ChiQ, Q, Rkai(:, ai0:ai1), &
+                        Chi(ai0:ai1, :), NFreqs)
             end do
             deallocate(Q, RX, ChiQ)
             !
@@ -793,7 +798,7 @@ contains
             !
             allocate(InvNorm(GuessNVecsT2))
             do i = 1, GuessNVecsT2
-                  InvNorm(i) = ONE / sqrt(S(i, i))
+                  InvNorm(i) = ONE / Sqrt(S(i, i))
             end do
             do i = 1, GuessNVecsT2
                   S(:, i) = InvNorm(:) * S(:, i) * InvNorm(i)
@@ -1025,8 +1030,8 @@ contains
             do i = 1, NOcc
                   ai0 = (i-1)*NVirt + 1
                   ai1 = i*NVirt
-                  call rpa_ChiRX_v2027(V(ai0:ai1, :), XC, Rkai(:, ai0:ai1), &
-                        Chi(ai0:ai1, :), RX, FreqWeights, NFreqs)
+                  call rpa_ChiRX_v2027(V(ai0:ai1, :), RX, XC, Rkai(:, ai0:ai1), &
+                        Chi(ai0:ai1, :), FreqWeights, NFreqs)
             end do
             deallocate(XC, RX)
             NVecsT2 = NVecsT2New
@@ -1040,7 +1045,7 @@ contains
       end subroutine rpa_T2_v2027
 
 
-      subroutine rpa_RChiQ_v2027(RChiQ, Q, R, Chi, ChiQ, NFreqs)
+      subroutine rpa_RChiQ_v2027(RChiQ, ChiQ, Q, R, Chi, NFreqs)
             !
             ! Add the contribution of a single occupied orbital i
             ! to R*Chi(u)*Q for all frequencies u.
@@ -1051,10 +1056,10 @@ contains
             ! which belong to the orbital i.
             !
             real(F64), dimension(:, :, :), contiguous, intent(inout) :: RChiQ
+            real(F64), dimension(:, :), contiguous, intent(out)      :: ChiQ
             real(F64), dimension(:, :), contiguous, intent(in)       :: Q
             real(F64), dimension(:, :), contiguous, intent(in)       :: R
             real(F64), dimension(:, :), intent(in)                   :: Chi
-            real(F64), dimension(:, :), contiguous, intent(out)      :: ChiQ
             integer, intent(in)                                      :: NFreqs
 
             integer :: k, u
@@ -1075,18 +1080,18 @@ contains
       end subroutine rpa_RChiQ_v2027
 
 
-      subroutine rpa_ChiRX_v2027(ChiRX, X, R, Chi, RX, FreqWeights, NFreqs)
+      subroutine rpa_ChiRX_v2027(ChiRX, RX, X, R, Chi, FreqWeights, NFreqs)
             !
-            ! Compute the rows ai of the frequency integral which belong
-            ! to a single occupied orbital i
+            ! Compute the rows ai of the frequency integral of Chi(u)*R**T*X(u)
+            ! which belong to a single occupied orbital i.
             !
             ! ChiRX(ai, :) = -Sum(u) w(u)/(4*PI) Chi(ai, u) * R(:, ai)**T * X(:, :, u)
             !
             real(F64), dimension(:, :), intent(out)               :: ChiRX
+            real(F64), dimension(:, :), contiguous, intent(out)   :: RX
             real(F64), dimension(:, :, :), contiguous, intent(in) :: X
             real(F64), dimension(:, :), contiguous, intent(in)    :: R
             real(F64), dimension(:, :), intent(in)                :: Chi
-            real(F64), dimension(:, :), contiguous, intent(out)   :: RX
             real(F64), dimension(:), intent(in)                   :: FreqWeights
             integer, intent(in)                                   :: NFreqs
 

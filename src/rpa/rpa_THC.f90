@@ -20,7 +20,7 @@ contains
             THC_Xga, THC_Xgi, THC_ZgkFull, THC_ZgkPiU, THC_BlockDim, &
             Freqs, FreqWeights, NFreqs, OccEnergies, VirtEnergies, FermiEnergy, &
             OccCoeffs, VirtCoeffs, hHF_ao, NOcc, NVirt, GuessNVecsT2, SmallEigenvalsCutoffT2, &
-            MaxBatchDimT2, T2CutoffThresh, T2CutoffType, &
+            T2CutoffThresh, T2CutoffType, &
             T2CutoffSmoothStep, T2CutoffSmoothness, &
             T2CutoffCommonThresh, &
             T2AuxOrbitals, T2AuxNOCutoffThresh, T2AuxLOCutoffThresh, &
@@ -46,7 +46,6 @@ contains
             integer, dimension(2), intent(in)            :: NVirt
             integer, intent(in)                          :: GuessNVecsT2
             real(F64), intent(in)                        :: SmallEigenvalsCutoffT2
-            integer, intent(in)                          :: MaxBatchDimT2
             real(F64), intent(in)                        :: T2CutoffThresh
             integer, intent(in)                          :: T2CutoffType
             logical, intent(in)                          :: T2CutoffSmoothStep
@@ -422,20 +421,20 @@ contains
             integer, intent(in)                          :: NFreqs
 
             integer :: k, u
-            real(F64), dimension(:, :), allocatable :: A
+            real(F64), dimension(:, :), allocatable :: OnePlusPiU
 
-            allocate(A(NVecsPiU, NVecsPiU))
+            allocate(OnePlusPiU(NVecsPiU, NVecsPiU))
             do u = 1, NFreqs
                   !
                   ! Solve (1+Pi(u)) * X = 1, X overwrites Pi(u)
                   !
-                  A = PiU(:, :, u)
+                  OnePlusPiU = PiU(:, :, u)
                   PiU(:, :, u) = ZERO
                   do k = 1, NVecsPiU
-                        A(k, k) = A(k, k) + ONE
+                        OnePlusPiU(k, k) = OnePlusPiU(k, k) + ONE
                         PiU(k, k, u) = ONE
                   end do
-                  call real_Axb_symmetric_posv(PiU(:, :, u), A)
+                  call real_Axb_symmetric_posv(PiU(:, :, u), OnePlusPiU)
             end do
       end subroutine rpa_InvOnePlusPiU_v2027
 
