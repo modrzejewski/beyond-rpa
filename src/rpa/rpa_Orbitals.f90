@@ -94,12 +94,14 @@ contains
             !
             ! 1. Pipek, J. and Mezey, P.G. J. Chem. Phys. 90, 4916 (1989);
             !    doi: 10.1063/1.456588
+            ! 2. Boughton, J.W. and Pulay, P. J. Comput. Chem. 14, 736 (1993);
+            !    doi: 10.1002/jcc.540140615
             !
-            real(F64), dimension(:, :), intent(inout)    :: LijCL            
+            real(F64), dimension(:, :), intent(inout)    :: LijCL
             real(F64), dimension(:, :, :), intent(inout) :: RijLL
 
-            real(F64) :: Alpha, FourAlpha
-            real(F64) :: Aij, Bij, D2, SinFourAlpha, CosFourAlpha
+            real(F64) :: Alpha
+            real(F64) :: Aij, Bij, D2
             real(F64) :: CosAlpha, SinAlpha
             real(F64), dimension(:), allocatable :: Wi, Wj, Wk
             integer :: x
@@ -128,19 +130,15 @@ contains
                               ! Note that we are maximizing the efficient variant of the objective
                               ! function, i.e., Sum(i) <i|R|i>**2, denoted as B2 in Ref. 1.
                               !
-                              SinFourAlpha = Bij / Sqrt(D2)
-                              CosFourAlpha = -Aij / Sqrt(D2)
+                              ! At the maximum, Bij=0 and Aij<0. In its vicinity, the sign
+                              ! of Bij is random. With 0 <= Alpha < Pi/2, Eq. 13c in Ref. 1,
+                              ! Alpha is close to Pi/2 for Bij<0, i.e., orbitals i and j are
+                              ! switched. In large systems, random switches leave most pairs
+                              ! of orbitals unmixed during a sweep. This is why we modify
+                              ! the original procedure and use -Pi/4 <= Alpha <= Pi/4, Eq. 9
+                              ! in Ref. 2. Alpha is then close to zero for both signs of Bij.
                               !
-                              ! The value of Acos(4*Alpha) falls within the interval (0, Pi)
-                              ! according to the standard of the programming language.
-                              ! To solve the system of equations 13a and 13b in Ref. 1
-                              ! we need to additionally check the sign of Sin(4*Alpha)
-                              ! and shift the angle accordingly. As a result we get
-                              ! 0 <= Alpha <= Pi/2, Eq. 13c in Ref. 1.
-                              !
-                              FourAlpha = Acos(max(-ONE, min(ONE, CosFourAlpha)))
-                              if (SinFourAlpha < ZERO) FourAlpha = TWO*PI - FourAlpha
-                              Alpha = FourAlpha / FOUR
+                              Alpha = atan2(Bij, -Aij) / FOUR
                         else
                               Alpha = ZERO
                         end if
