@@ -1,5 +1,6 @@
 import sys
 import shutil
+import subprocess
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -30,12 +31,18 @@ def main():
     # 2. Generate launcher script
     run_file = bin_dir / 'run'
     build_date = datetime.now(timezone.utc).strftime("%a %b %d %H:%M:%S UTC %Y")
+    # Empty without git or outside a git repository
+    git_revision = subprocess.run(
+        "git --git-dir=.git describe --always --dirty",
+        cwd=SCRIPT_DIR.parents[1], shell=True, capture_output=True, text=True,
+    ).stdout.strip()
     LauncherScript.make_runscript(
         str(run_file),
         compiler_cmd,
         build_date,
         CAFLauncher=launcher_cmd,
         IntelCAFConfig=intel_caf_config,
+        GitRevision=git_revision,
     )
     print(f"Generated {run_file}")
 
