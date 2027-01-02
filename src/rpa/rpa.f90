@@ -2276,7 +2276,7 @@ contains
             integer :: NAO, NCholesky, NVecsPiU
             integer :: THC_NGrid
             real(F64), dimension(:, :, :), allocatable :: THC_Xga, THC_Xgi
-            real(F64), dimension(:, :, :), allocatable :: Rkai, PiU
+            real(F64), dimension(:, :, :), allocatable :: PiU
             real(F64), dimension(:, :), allocatable :: G
             real(F64), dimension(1) :: LowestFreq
             
@@ -2302,15 +2302,14 @@ contains
                   ! the same basis to guarantee size consistency.
                   !
                   allocate(PiU(NCholesky, NCholesky, 1))
-                  allocate(Rkai(NCholesky, THC_BlockDim, 1))
                   LowestFreq = Freqs(1)
-                  call rpa_THC_PiU(PiU, Rkai, THC_Xga, THC_Xgi, THC_Zgk, NOcc, NVirt, &
-                        LowestFreq, OccEnergies, VirtEnergies, THC_BlockDim, .false.)
+                  call rpa_THC_PiU(PiU, THC_Xga, THC_Xgi, THC_Zgk, NOcc, NVirt, &
+                        LowestFreq, OccEnergies, VirtEnergies, THC_BlockDim)
                   allocate(G(NCholesky, NCholesky))
                   call rpa_G(G, PiU(:, :, 1), NVecsPiU, TargetErrorRandom, NCholesky, RWRBasisType, NAO)
                   allocate(THC_ZgkPiU(THC_NGrid, NVecsPiU))
                   call real_ab(THC_ZgkPiU, THC_Zgk, G(:, 1:NVecsPiU))
-                  deallocate(G, PiU, Rkai)
+                  deallocate(G, PiU)
             end if
             NVecsPiU = size(THC_ZgkPiU, dim=2)
             call rpa_THC_MBPT3(RPAOutput, THC_Xgp, THC_Xga, THC_Xgi, THC_Zgk, THC_ZgkPiU, &

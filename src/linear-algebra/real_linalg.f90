@@ -1137,6 +1137,26 @@ contains
       end subroutine real_aTb_x
 
 
+      subroutine real_aTa_lower_x(c, ldc, a, lda, n, k, alpha, beta)
+            !
+            ! Compute the lower triangle of
+            ! C(1:n, 1:n) <- alpha*A(1:k, 1:n)**T A(1:k, 1:n) + beta*C(1:n, 1:n)
+            !
+            real(F64), dimension(ldc, *), intent(inout) :: c
+            integer, intent(in)                         :: ldc
+            real(F64), dimension(lda, *), intent(in)    :: a
+            integer, intent(in)                         :: lda
+            integer, intent(in)                         :: n
+            integer, intent(in)                         :: k
+            real(F64), intent(in)                       :: alpha
+            real(F64), intent(in)                       :: beta
+
+            external :: dsyrk
+
+            call dsyrk("L", "C", n, k, alpha, a, lda, beta, c, ldc)
+      end subroutine real_aTa_lower_x
+
+
       subroutine real_Av(w, A, v)
             real(F64), dimension(:), intent(out)   :: w
             real(F64), dimension(:, :), intent(in) :: A

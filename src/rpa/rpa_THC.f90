@@ -62,7 +62,6 @@ contains
             type(TAOBasis), intent(in)                           :: AOBasis
 
             real(F64), dimension(:, :, :), allocatable :: PiU, InvOnePlusPiU
-            real(F64), dimension(:, :, :), allocatable :: Rkai
             real(F64), dimension(:), allocatable :: Am
             real(F64), dimension(:, :), allocatable :: Uaim
             real(F64), dimension(:, :), allocatable :: NOCoeffs_mo
@@ -77,7 +76,6 @@ contains
             real(F64) :: EcRPA
             integer :: NMO, NAO
             integer :: NGridTHC, NCholesky, NVecsPiU
-            integer :: MaxNai
             integer, parameter :: NSpins = 1
 
             call clock_start(timer_total)
@@ -85,7 +83,6 @@ contains
             NCholesky = size(THC_ZgkFull, dim=2)
             NVecsPiU = size(THC_ZgkPiU, dim=2)            
             NGridTHC = size(THC_ZgkFull, dim=1)
-            MaxNai = max(NOcc(1)*NVirt(1), NOcc(2)*NVirt(2))
             NMO = NOcc(1) + NVirt(1)
             NAO = size(OccCoeffs, dim=1)
             NVirtNO = 0
@@ -95,7 +92,6 @@ contains
             t_Corrections = ZERO
             t_NO = ZERO
             allocate(PiU(NVecsPiU, NVecsPiU, NFreqs))
-            allocate(Rkai(NVecsPiU, MaxNai, NSpins))
             EcRPA = ZERO
             BeyondDirectRing = ( &
                   RPAParams%TheoryLevel /= RPA_THEORY_DIRECT_RING .and. &
@@ -105,8 +101,8 @@ contains
             ! RPA correlation energy, EcRPA, evaluated analytically from Pi(u)
             !
             call clock_start(timer)
-            call rpa_THC_PiU(PiU, Rkai, THC_Xga, THC_Xgi, THC_ZgkPiU, NOcc, NVirt, &
-                  Freqs, OccEnergies, VirtEnergies, THC_BlockDim, .true.)
+            call rpa_THC_PiU(PiU, THC_Xga, THC_Xgi, THC_ZgkPiU, NOcc, NVirt, &
+                  Freqs, OccEnergies, VirtEnergies, THC_BlockDim)
             call rpa_CC_EcRPA_Analytic(EcRPA, PiU, Freqs, FreqWeights, NFreqs, NVecsPiU)
             RPAOutput%Energy(RPA_ENERGY_DIRECT_RING) = EcRPA
             t_RPA = clock_readwall(timer)
@@ -118,13 +114,13 @@ contains
                   call rpa_InvOnePlusPiU_v2027(PiU, NVecsPiU, NFreqs)
                   call move_alloc(from=PiU, to=InvOnePlusPiU)
                   call rpa_T2_v2027(Am, Uaim, RPAOutput%EigRPA, NVecsT2, InvOnePlusPiU, &
-                        Rkai(:, :, s), NVecsPiU, NOcc(s), NVirt(s), &
+                        THC_Xga(:, :, s), THC_Xgi(:, :, s), THC_ZgkPiU, &
+                        NVecsPiU, NOcc(s), NVirt(s), &
                         Freqs, FreqWeights, NFreqs, OccEnergies(:, s), VirtEnergies(:, s), &
                         SmallEigenvalsCutoffT2, GuessNVecsT2, T2CutoffThresh, &
                         T2CutoffType, T2CutoffSmoothStep, T2CutoffSmoothness,T2CutoffCommonThresh, &
                         RPAParams)
                   RPAOutput%Energy(RPA_ENERGY_T2_DIRECT_RING) = sum(RPAOutput%EigRPA)
-                  deallocate(Rkai)
                   deallocate(InvOnePlusPiU)
                   t_T2 = clock_readwall(timer)
                   if (RPAParams%ComputeNaturalOrbitals) then
@@ -284,11 +280,10 @@ contains
       end subroutine rpa_THC_MOTransf
 
 
-      subroutine rpa_THC_PiU(PiU, Rkai, Xga, Xgi, Zgk, NOcc, NVirt, Freqs, &
-            OccEnergies, VirtEnergies, MaxBlockDim, FullRkai)
-            
+      subroutine rpa_THC_PiU(PiU, Xga, Xgi, Zgk, NOcc, NVirt, Freqs, &
+            OccEnergies, VirtEnergies, MaxBlockDim)
+
             real(F64), dimension(:, :, :), intent(out)             :: PiU
-            real(F64), dimension(:, :, :), intent(out)             :: Rkai
             real(F64), dimension(:, :, :), intent(in)              :: Xga
             real(F64), dimension(:, :, :), intent(in)              :: Xgi
             real(F64), dimension(:, :), intent(in)                 :: Zgk
@@ -298,15 +293,14 @@ contains
             real(F64), dimension(:, :), intent(in)                 :: OccEnergies
             real(F64), dimension(:, :), intent(in)                 :: VirtEnergies
             integer, intent(in)                                    :: MaxBlockDim
-            logical, intent(in)                                    :: FullRkai
-            
+
             real(F64) :: Alpha, Beta
-            integer :: s, t, NSpins
+            integer :: s, NSpins
             integer :: NCholesky, NGridTHC
             integer :: NFreqs
 
             PiU = ZERO
-            NSpins = size(Rkai, dim=3)
+            NSpins = size(Xga, dim=3)
             NCholesky = size(Zgk, dim=2)
             NGridTHC = size(Zgk, dim=1)
             NFreqs = size(PiU, dim=3)
@@ -340,26 +334,20 @@ contains
             end if
             do s = 1, NSpins
                   if (NOcc(s) > 0) then
-                        if (FullRkai) then
-                              t = s
-                        else
-                              t = 1
-                        end if
-                        call rpa_THC_PiU_BlockAlgo(PiU, Rkai(:, :, t), Xga(:, :, s), &
+                        call rpa_THC_PiU_BlockAlgo(PiU, Xga(:, :, s), &
                               Xgi(:, :, s), Zgk, NOcc(s), NVirt(s), NCholesky, &
                               NGridTHC, Freqs, NFreqs, OccEnergies(:, s), VirtEnergies(:, s), &
-                              Alpha, Beta, FullRkai, MaxBlockDim)
+                              Alpha, Beta, MaxBlockDim)
                   end if
             end do
       end subroutine rpa_THC_PiU
       
 
-      subroutine rpa_THC_PiU_BlockAlgo(PiU, Rkai, Xga, Xgi, Zgk, NOcc, NVirt, NCholesky, &
+      subroutine rpa_THC_PiU_BlockAlgo(PiU, Xga, Xgi, Zgk, NOcc, NVirt, NCholesky, &
             NGridTHC, Freqs, NFreqs, OccEnergies, VirtEnergies, Alpha, Beta, &
-            FullRkai, MaxBlockDim)
-            
+            MaxBlockDim)
+
             real(F64), dimension(:, :, :), intent(inout)           :: PiU
-            real(F64), dimension(:, :), intent(out)                :: Rkai
             real(F64), dimension(:, :), intent(in)                 :: Xga
             real(F64), dimension(:, :), intent(in)                 :: Xgi
             real(F64), dimension(:, :), intent(in)                 :: Zgk
@@ -373,39 +361,33 @@ contains
             real(F64), dimension(:), intent(in)                    :: VirtEnergies            
             real(F64), intent(in)                                  :: Alpha
             real(F64), intent(in)                                  :: Beta
-            logical, intent(in)                                    :: FullRkai
             integer, intent(in)                                    :: MaxBlockDim
 
+            real(F64), dimension(:, :), allocatable :: Rkai
             real(F64), dimension(:), allocatable :: W
-            integer :: ai0, ai1, t, v0, v1, BlockDim
+            integer :: ai0, ai1, t, BlockDim
             integer :: u
             real(F64) :: Freq
 
+            allocate(Rkai(NCholesky, min(MaxBlockDim,NVirt*NOcc)))
             allocate(W(max(NGridTHC,NCholesky)*min(MaxBlockDim,NVirt*NOcc)))
             do t = 1, NOcc*NVirt, MaxBlockDim
                   ai0 = t
                   ai1 = min(t + MaxBlockDim - 1, NVirt*NOcc)
                   BlockDim = ai1 - ai0 + 1
-                  if (FullRkai) then
-                        v0 = ai0
-                        v1 = ai1
-                  else
-                        v0 = 1
-                        v1 = BlockDim
-                  end if
-                  call rpa_THC_Rkab(Rkai(:, v0:v1), W, ai0, ai1, Xga, Xgi, Zgk, &
+                  call rpa_THC_Rkab(Rkai, W, ai0, ai1, Xga, Xgi, Zgk, &
                         NVirt, NOcc, NCholesky, NGridTHC, BlockDim)
                   do u = 1, NFreqs
                         Freq = Freqs(u)
                         !
                         ! W(k,ai) <- Chi(ai)*R(k,ai)
                         !
-                        call rpa_THC_ChiRkai(W, Rkai(:, v0:v1), ai0, ai1, VirtEnergies, &
+                        call rpa_THC_ChiRkai(W, Rkai, ai0, ai1, VirtEnergies, &
                               OccEnergies, Freq, NVirt, NCholesky, BlockDim)
                         !
                         ! Pi(k,l) <- Alpha * Sum(ai=ai0...ai1) R(k,ai)*ChiR(k,ai) + Beta * Pi(k, l)
                         !
-                        call real_abT_x(PiU(:, :, u), NCholesky, Rkai(:, v0:v1), NCholesky, &
+                        call real_abT_x(PiU(:, :, u), NCholesky, Rkai, NCholesky, &
                               W, NCholesky, NCholesky, NCholesky, BlockDim, Alpha, Beta)
                   end do
             end do            
@@ -500,27 +482,4 @@ contains
             call real_aTb_x(Rkab, NCholesky, Zgk, NGridTHC, Xgab, &
                   NGridTHC, NCholesky, BlockDim, NGridTHC, ONE, ZERO)
       end subroutine rpa_THC_Rkab
-
-
-      subroutine rpa_THC_Rkai(Rkai, YXgai, i, Yga, Xgi, Zgk, NOcc, NVirt, NCholesky, NGridTHC)        
-            integer, intent(in)                                    :: NOcc
-            integer, intent(in)                                    :: NVirt
-            integer, intent(in)                                    :: NCholesky
-            integer, intent(in)                                    :: NGridTHC
-            real(F64), dimension(NCholesky, NVirt), intent(out)    :: Rkai
-            real(F64), dimension(NGridTHC, NVirt), intent(out)     :: YXgai
-            integer, intent(in)                                    :: i
-            real(F64), dimension(NGridTHC, NVirt), intent(in)      :: Yga
-            real(F64), dimension(NGridTHC, NOcc), intent(in)       :: Xgi
-            real(F64), dimension(NGridTHC, NCholesky), intent(in)  :: Zgk
-
-            integer :: a
-            
-            !$omp parallel do private(a) default(shared)                  
-            do a = 1, NVirt
-                  YXgai(:, a) = Yga(:, a) * Xgi(:, i)
-            end do
-            !$omp end parallel do
-            call real_aTb(Rkai, Zgk, YXgai)
-      end subroutine rpa_THC_Rkai
 end module rpa_THC

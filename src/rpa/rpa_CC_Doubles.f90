@@ -648,7 +648,8 @@ contains
       end subroutine rpa_CC_T2_v5
 
       
-      subroutine rpa_T2_v2027(Am, Uaim, EigRPA, NVecsT2, InvOnePlusPiU, Rkai, NVecsChol, NOcc, NVirt, &
+      subroutine rpa_T2_v2027(Am, Uaim, EigRPA, NVecsT2, InvOnePlusPiU, &
+            Yga, Xgi, Zgk, NVecsChol, NOcc, NVirt, &
             Freqs, FreqWeights, NFreqs, OccEnergies, VirtEnergies, SmallEigenvalsCutoffT2, &
             MaxGuessNVecsT2, T2CutoffThresh, T2CutoffType, T2CutoffSmoothStep, &
             T2CutoffSteepness, T2CutoffCommonThresh, RPAParams)
@@ -659,6 +660,11 @@ contains
             !
             ! I = -Sum(u) w(u)/(4*PI) Chi(u) * R**T * 1/(1+Pi(u)) * R * Chi(u)
             ! InvOnePlusPiU(:, :, u) = 1/(1+Pi(u))
+            ! R(k, ai) = Sum(g) Zgk(g, k) * Yga(g, a) * Xgi(g, i)
+            !
+            ! In order to avoid the storage of the three-index tensor R(k, ai),
+            ! it is recomputed in each pass over occupied orbitals. Rka denotes
+            ! the columns of R which belong to the orbital i.
             !
             integer, intent(in)                                     :: NVecsChol
             integer, intent(in)                                     :: NOcc
@@ -668,7 +674,9 @@ contains
             real(F64), dimension(:), allocatable, intent(out)       :: EigRPA
             integer,intent(inout)                                   :: NVecsT2
             real(F64), dimension(:, :, :), intent(in)               :: InvOnePlusPiU
-            real(F64), dimension(NVecsChol, NVirt*NOcc), intent(in) :: Rkai
+            real(F64), dimension(:, :), intent(in)                  :: Yga
+            real(F64), dimension(:, :), intent(in)                  :: Xgi
+            real(F64), dimension(:, :), intent(in)                  :: Zgk
             real(F64), dimension(:), intent(in)                     :: Freqs
             real(F64), dimension(:), intent(in)                     :: FreqWeights
             integer, intent(in)                                     :: NFreqs
@@ -690,6 +698,7 @@ contains
             real(F64), dimension(:,:), allocatable    :: WQIQW
             real(F64), dimension(:, :, :), allocatable :: RChiQknu, Xknu, XCkmu
             real(F64), dimension(:, :), allocatable :: Qan, ChiQan, RXan, Cnm, RChiQWks, Yks, Chi
+            real(F64), dimension(:, :), allocatable :: Rka, YXga, RUkm
             real(F64), dimension(:), allocatable :: D, InvNorm
             integer :: ai0, ai1
 
@@ -738,6 +747,8 @@ contains
             allocate(RChiQknu(NVecsChol, GuessNVecsT2, NFreqs))
             allocate(Qan(NVirt, GuessNVecsT2))
             allocate(ChiQan(NVirt, GuessNVecsT2))
+            allocate(Rka(NVecsChol, NVirt))
+            allocate(YXga(size(Yga, dim=1), NVirt))
             !
             ! RChiQknu and Snn are zeroed in parallel loops, so that their
             ! memory is spread over all sockets (first touch).
@@ -751,9 +762,10 @@ contains
             do i = 1, NOcc
                   ai0 = (i-1)*NVirt + 1
                   ai1 = i*NVirt
+                  call rpa_THC_Rka(Rka, YXga, i, Yga, Xgi, Zgk)
                   call random_number(Qan)
                   Qan = Qan - ONE/TWO
-                  call rpa_RChiQ_v2027(RChiQknu, ChiQan, Qan, Rkai(:, ai0:ai1), &
+                  call rpa_RChiQ_v2027(RChiQknu, ChiQan, Qan, Rka, &
                         Chi(ai0:ai1, :), NFreqs)
             end do
             allocate(Xknu(NVecsChol, GuessNVecsT2, NFreqs))
@@ -764,7 +776,7 @@ contains
             ! Pass 2 over occupied orbitals
             !
             ! Qan <- I * Q, computed from Xknu(:, :, u)
-            ! Snn = Q**T * Q
+            ! Snn = Q**T * Q (lower triangle)
             ! RChiQknu(:, :, u) = R * Chi(u) * Q
             !
             allocate(RXan(NVirt, GuessNVecsT2))
@@ -778,14 +790,14 @@ contains
             do i = 1, NOcc
                   ai0 = (i-1)*NVirt + 1
                   ai1 = i*NVirt
-                  call rpa_ChiRX_v2027(Qan, RXan, Xknu, Rkai(:, ai0:ai1), &
+                  call rpa_THC_Rka(Rka, YXga, i, Yga, Xgi, Zgk)
+                  call rpa_ChiRX_v2027(Qan, RXan, Xknu, Rka, &
                         Chi(ai0:ai1, :), FreqWeights, NFreqs)
-                  call real_aTb_x(Snn, GuessNVecsT2, Qan, NVirt, Qan, NVirt, &
-                        GuessNVecsT2, GuessNVecsT2, NVirt, ONE, ONE)
-                  call rpa_RChiQ_v2027(RChiQknu, ChiQan, Qan, Rkai(:, ai0:ai1), &
+                  call real_aTa_lower_x(Snn, GuessNVecsT2, Qan, NVirt, GuessNVecsT2, NVirt, ONE, ONE)
+                  call rpa_RChiQ_v2027(RChiQknu, ChiQan, Qan, Rka, &
                         Chi(ai0:ai1, :), NFreqs)
             end do
-            deallocate(Qan, RXan, ChiQan)
+            deallocate(Qan, RXan, ChiQan, Rka, YXga)
             !
             ! Snn <- Gram matrix of the normalized columns of Q
             !
@@ -861,6 +873,7 @@ contains
             ! Vsm = Eigenvecs(WQIQW), stored in place of WQIQW
             ! Cnm = Wns * Vsm
             ! Uaim = Q * Cnm, computed from XCkmu(:, :, u) = Xknu(:, :, u) * Cnm
+            ! RUkm = R * Uaim
             !
             allocate(Cnm(GuessNVecsT2, NVecsT2New))
             associate ( &
@@ -874,11 +887,19 @@ contains
             end do
             deallocate(Xknu, Wns, Cnm, WQIQW)
             allocate(Uaim(NVirt*NOcc, NVecsT2New))
-            call rpa_Uaim_v2027(Uaim, XCkmu, Rkai, Chi, NOcc, NVirt, FreqWeights, NFreqs)
+            allocate(RUkm(NVecsChol, NVecsT2New))
+            call rpa_Uaim_v2027(Uaim, RUkm, XCkmu, Yga, Xgi, Zgk, Chi, NOcc, NVirt, &
+                  FreqWeights, NFreqs)
             deallocate(XCkmu)
             NVecsT2 = NVecsT2New
+            !
+            ! Contributions of the eigenvectors of T2
+            ! to the direct-ring correlation energy
+            !
             allocate(EigRPA(NVecsT2))
-            call rpa_T2_EigRPA(EigRPA, Uaim, Am, Rkai, NOcc, NVirt, NVecsT2, NVecsChol)
+            do m = 1, NVecsT2
+                  EigRPA(m) = TWO * Am(m) * sum(RUkm(:, m)**2)
+            end do
       end subroutine rpa_T2_v2027
 
 
@@ -1076,38 +1097,77 @@ contains
       end subroutine rpa_T2Cutoff_v2027
 
 
-      subroutine rpa_Uaim_v2027(Uaim, XCkmu, Rkai, Chi, NOcc, NVirt, FreqWeights, NFreqs)
+      subroutine rpa_Uaim_v2027(Uaim, RUkm, XCkmu, Yga, Xgi, Zgk, Chi, NOcc, NVirt, &
+            FreqWeights, NFreqs)
             !
             ! Compute the full-dimension eigenvectors of T2 from their
             ! quadratic-memory tensor representation XCkmu. Pass 3 over
             ! occupied orbitals.
             !
             ! Uaim = -Sum(u) w(u)/(4*PI) Chi(u) * R**T * XCkmu(:, :, u)
+            ! RUkm = R * Uaim
             !
-            real(F64), dimension(:, :), intent(out)               :: Uaim
+            real(F64), dimension(NVirt*NOcc, *), intent(out)      :: Uaim
+            real(F64), dimension(:, :), contiguous, intent(out)   :: RUkm
             real(F64), dimension(:, :, :), contiguous, intent(in) :: XCkmu
-            real(F64), dimension(:, :), contiguous, intent(in)    :: Rkai
+            real(F64), dimension(:, :), intent(in)                :: Yga
+            real(F64), dimension(:, :), intent(in)                :: Xgi
+            real(F64), dimension(:, :), intent(in)                :: Zgk
             real(F64), dimension(:, :), intent(in)                :: Chi
             integer, intent(in)                                   :: NOcc
             integer, intent(in)                                   :: NVirt
             real(F64), dimension(:), intent(in)                   :: FreqWeights
             integer, intent(in)                                   :: NFreqs
 
-            real(F64), dimension(:, :), allocatable :: RXam
+            real(F64), dimension(:, :), allocatable :: RXam, Rka, YXga
             integer :: i
             integer :: ai0, ai1
+            integer :: NVecsChol, NVecsT2
 
-            allocate(RXam(NVirt, size(XCkmu, dim=2)))
+            NVecsChol = size(XCkmu, dim=1)
+            NVecsT2 = size(XCkmu, dim=2)
+            allocate(RXam(NVirt, NVecsT2))
+            allocate(Rka(NVecsChol, NVirt))
+            allocate(YXga(size(Yga, dim=1), NVirt))
+            RUkm = ZERO
             do i = 1, NOcc
                   ai0 = (i-1)*NVirt + 1
                   ai1 = i*NVirt
+                  call rpa_THC_Rka(Rka, YXga, i, Yga, Xgi, Zgk)
                   !
                   ! Uaim(ai, :) = -Sum(u) w(u)/(4*PI) Chi(ai, u) * R(:, ai)**T * XCkmu(:, :, u)
+                  ! RUkm <- RUkm + R(:, ai) * Uaim(ai, :)
                   !
-                  call rpa_ChiRX_v2027(Uaim(ai0:ai1, :), RXam, XCkmu, Rkai(:, ai0:ai1), &
+                  call rpa_ChiRX_v2027(Uaim(ai0:ai1, 1:NVecsT2), RXam, XCkmu, Rka, &
                         Chi(ai0:ai1, :), FreqWeights, NFreqs)
+                  call real_ab_x(RUkm, NVecsChol, Rka, NVecsChol, Uaim(ai0, 1), NVirt*NOcc, &
+                        NVecsChol, NVecsT2, NVirt, ONE, ONE)
             end do
       end subroutine rpa_Uaim_v2027
+
+
+      subroutine rpa_THC_Rka(Rka, YXga, i, Yga, Xgi, Zgk)
+            !
+            ! Compute the columns of R which belong to a single occupied orbital i.
+            !
+            ! Rka(k, a) = Sum(g) Zgk(g, k) * Yga(g, a) * Xgi(g, i)
+            !
+            real(F64), dimension(:, :), intent(out) :: Rka
+            real(F64), dimension(:, :), intent(out) :: YXga
+            integer, intent(in)                     :: i
+            real(F64), dimension(:, :), intent(in)  :: Yga
+            real(F64), dimension(:, :), intent(in)  :: Xgi
+            real(F64), dimension(:, :), intent(in)  :: Zgk
+
+            integer :: a
+
+            !$omp parallel do private(a)
+            do a = 1, size(YXga, dim=2)
+                  YXga(:, a) = Yga(:, a) * Xgi(:, i)
+            end do
+            !$omp end parallel do
+            call real_aTb(Rka, Zgk, YXga)
+      end subroutine rpa_THC_Rka
 
 
       subroutine rpa_RChiQ_v2027(RChiQ, ChiQ, Q, R, Chi, NFreqs)
@@ -1174,31 +1234,6 @@ contains
                   !$omp end parallel do
             end do
       end subroutine rpa_ChiRX_v2027
-
-
-      subroutine rpa_T2_EigRPA(EigRPA, Uaim, Am, Rkai, NOcc, NVirt, NVecsT2, NCholesky)
-            real(F64), dimension(NVecsT2), intent(out)              :: EigRPA
-            real(F64), dimension(NVirt*NOcc, NVecsT2), intent(in)   :: Uaim
-            real(F64), dimension(NVecsT2), intent(in)               :: Am
-            real(F64), dimension(NCholesky, NVirt*NOcc), intent(in) :: Rkai
-            integer, intent(in)                                     :: NOcc
-            integer, intent(in)                                     :: NVirt
-            integer, intent(in)                                     :: NVecsT2
-            integer, intent(in)                                     :: NCholesky
-
-            real(F64), dimension(:, :), allocatable :: RUkm
-            integer :: mu
-            real(F64) :: t
-
-            allocate(RUkm(NCholesky, NVecsT2))
-            call real_ab(RUkm, Rkai, Uaim)
-            !$omp parallel do private(mu, t)
-            do mu = 1, NVecsT2
-                  call real_vw_x(t, RUkm(:, mu), RUkm(:, mu), NCholesky)
-                  EigRPA(mu) = TWO * t * Am(mu)
-            end do
-            !$omp end parallel do
-      end subroutine rpa_T2_EigRPA
       
 
       subroutine rpa_THC_CC_T2_Decompose(Qem, Yga, Xgi, Uaim, Am, NOcc, NVirt, &
