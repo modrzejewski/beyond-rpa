@@ -1,7 +1,7 @@
 import os
 import stat
 
-def make_runscript(RunscriptPath, BuildCmd, BuildDate, CAFLauncher="", IntelCAFConfig=""):
+def make_runscript(RunscriptPath, BuildCmd, BuildDate, CAFLauncher="", IntelCAFConfig="", GitRevision=""):
     #
     # Default stack size in kibibytes. Too low stack size may lead
     # to segmentation faults. These segmentation faults are
@@ -118,6 +118,8 @@ print("% Executable               {{s}}".format(s=exec_path))
 print("% Launcher                 {{s}}".format(s=launcher))
 print("% Compiler command         {BuildCmd}")
 print("% Source compiled at       {BUILDDATE}")
+if "{GITREVISION}":
+    print("% Git revision             {GITREVISION}")
 print("% Process ID               {{s}}".format(s=pid))
 print("% Job identifier           {{s}}".format(s=jobname))
 if UNLIMITED_MAIN_STACK:
@@ -208,7 +210,8 @@ exit_code = process.returncode
 if exit_code < 0:
     exit_code = 128 - exit_code
 sys.exit(exit_code)
-""".format(BUILDDATE=BuildDate, 
+""".format(BUILDDATE=BuildDate,
+           GITREVISION=GitRevision,
            STACKSIZE_THREADS=stacksize_threads,
            UNLIMITED_MAIN_STACK=unlimited_main_stack,
            COMMAND_DEF=command_def,
