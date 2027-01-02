@@ -498,12 +498,6 @@ module rpa_definitions
       integer :: T2CutoffType = RPA_T2_CUTOFF_EIG
       logical :: T2CutoffSmoothStep = .false.
       real(F64) :: T2CutoffSteepness = 0.1_F64
-      !
-      ! Coupling strength Lambda passed to the T2 solver.
-      ! A value different from 1.0 should be used only
-      ! for debugging.
-      !
-      real(F64) :: T2CouplingStrength = 1.0_F64
       logical :: T2AdaptiveCutoff = .false.
       real(F64) :: T2AdaptiveCutoffTargetKcal = 0.05_F64
       !
